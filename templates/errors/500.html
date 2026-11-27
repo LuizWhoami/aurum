@@ -1,0 +1,7 @@
+{% extends "base_auth.html" %}
+{% block title %}500 — Erro Interno | AURUM{% endblock %}
+{% block content %}
+<h2>500 — Falha Interna do Servidor</h2>
+<p class="aurum-page-subtitle" style="margin: 0.75rem 0 1.25rem;">Nenhuma operação financeira foi corrompida. Tente novamente em instantes.</p>
+<a href="{% url 'core:home' %}" class="aurum-btn aurum-btn--primary aurum-btn--full">Recarregar</a>
+{% endblock %}

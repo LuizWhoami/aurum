@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AURUM — Plataforma Financeira{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if user.is_authenticated and user.profile.privacy_hide_values %}privacy-masked{% endif %}">
+    <div class="aurum-shell">
+        {% include "components/_sidebar.html" %}
+        <div class="aurum-main">
+            {% include "components/_navbar.html" %}
+            <main class="aurum-content">
+                {% include "components/_alert_banner.html" %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script type="module" src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,47 @@
+{% extends "base_auth.html" %}
+{% block title %}Criar Conta — AURUM{% endblock %}
+{% block auth_subtitle %}Crie sua conta com isolamento total de dados{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="aurum-form-group">
+        <label class="aurum-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+        {{ form.full_name }}
+        {% for error in form.full_name.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="aurum-form-group">
+        <label class="aurum-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% for error in form.email.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="aurum-form-group">
+        <label class="aurum-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+        {{ form.password1 }}
+        {% for error in form.password1.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="aurum-form-group">
+        <label class="aurum-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+        {{ form.password2 }}
+        {% for error in form.password2.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+    </div>
+
+    <label class="aurum-checkbox-row" for="{{ form.lgpd_consent.id_for_label }}">
+        {{ form.lgpd_consent }}
+        <span>{{ form.lgpd_consent.label }}</span>
+    </label>
+    {% for error in form.lgpd_consent.errors %}<div class="aurum-field-error" style="margin-bottom: 0.75rem;">{{ error }}</div>{% endfor %}
+
+    <button type="submit" class="aurum-btn aurum-btn--primary aurum-btn--full">
+        Criar Conta Segura
+    </button>
+</form>
+
+<p style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: var(--text-secondary);">
+    Já possui cadastro? <a href="{% url 'accounts:login' %}" style="color: var(--emerald-400); font-weight: 600;">Entrar</a>
+</p>
+{% endblock %}

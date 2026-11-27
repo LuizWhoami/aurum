@@ -1,0 +1,7 @@
+{% extends "base_auth.html" %}
+{% block title %}404 — Não Encontrado | AURUM{% endblock %}
+{% block content %}
+<h2>404 — Página Não Encontrada</h2>
+<p class="aurum-page-subtitle" style="margin: 0.75rem 0 1.25rem;">O recurso solicitado não existe ou não está disponível para sua conta.</p>
+<a href="{% url 'core:home' %}" class="aurum-btn aurum-btn--primary aurum-btn--full">Voltar ao Início</a>
+{% endblock %}

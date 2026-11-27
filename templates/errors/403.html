@@ -1,0 +1,7 @@
+{% extends "base_auth.html" %}
+{% block title %}403 — Acesso Negado | AURUM{% endblock %}
+{% block content %}
+<h2>403 — Acesso Não Autorizado</h2>
+<p class="aurum-page-subtitle" style="margin: 0.75rem 0 1.25rem;">Você não possui permissão para acessar este recurso.</p>
+<a href="{% url 'core:home' %}" class="aurum-btn aurum-btn--primary aurum-btn--full">Voltar ao Início</a>
+{% endblock %}

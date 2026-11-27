@@ -1,0 +1,26 @@
+<header class="aurum-navbar">
+    <div class="aurum-navbar__left">
+        <button id="aurum-mobile-toggle" type="button" class="aurum-btn aurum-btn--secondary aurum-btn--sm aurum-mobile-toggle" aria-label="Abrir menu">
+            Menu
+        </button>
+        <span class="aurum-badge aurum-badge--gold">Competência {{ selected_month|stringformat:"02d" }}/{{ selected_year }}</span>
+    </div>
+
+    <div class="aurum-navbar__right">
+        <form method="post" action="{% url 'accounts:toggle_privacy' %}">
+            {% csrf_token %}
+            <button type="submit" class="aurum-btn aurum-btn--secondary aurum-btn--sm" title="Ocultar ou exibir valores monetários">
+                {% if user.profile.privacy_hide_values %}Mostrar Valores{% else %}Ocultar Valores{% endif %}
+            </button>
+        </form>
+
+        <a href="{% url 'accounts:profile' %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">
+            {{ user.short_name }} ({{ user.initials }})
+        </a>
+
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Sair</button>
+        </form>
+    </div>
+</header>

@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Acesso — AURUM{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+</head>
+<body>
+    <main class="aurum-auth-wrapper">
+        <section class="aurum-auth-card">
+            <div style="margin-bottom: 1.5rem; text-align: center;">
+                <div class="aurum-brand__logo" style="justify-content: center; margin-bottom: 0.5rem;">
+                    <span class="aurum-brand__mark">AU</span>
+                    <span>AURUM</span>
+                </div>
+                <p class="aurum-page-subtitle">{% block auth_subtitle %}Gestão Patrimonial & Inteligência Financeira{% endblock %}</p>
+            </div>
+            {% include "components/_alert_banner.html" %}
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+    <script type="module" src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

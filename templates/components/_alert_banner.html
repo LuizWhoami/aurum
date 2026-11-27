@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="aurum-alerts" role="status" aria-live="polite">
+    {% for message in messages %}
+    <div class="aurum-alert aurum-alert--{{ message.tags|default:'info' }}" data-auto-dismiss>
+        <span>{{ message }}</span>
+        <button type="button" class="aurum-btn aurum-btn--sm aurum-btn--secondary" onclick="this.parentElement.remove()">Fechar</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

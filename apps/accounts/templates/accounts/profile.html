@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Configurações & LGPD — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Configurações Pessoais & Privacidade</h1>
+        <p class="aurum-page-subtitle">Preferências financeiras, segurança de acesso e direitos LGPD.</p>
+    </div>
+</div>
+
+<div class="aurum-grid aurum-grid--2">
+    <section class="aurum-card">
+        <div class="aurum-card__header">
+            <h2 class="aurum-card__title">Preferências Financeiras</h2>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ profile_form.full_name.id_for_label }}">{{ profile_form.full_name.label }}</label>
+                {{ profile_form.full_name }}
+                {% for error in profile_form.full_name.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ profile_form.currency.id_for_label }}">{{ profile_form.currency.label }}</label>
+                {{ profile_form.currency }}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ profile_form.month_start_day.id_for_label }}">{{ profile_form.month_start_day.label }}</label>
+                {{ profile_form.month_start_day }}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ profile_form.timezone.id_for_label }}">{{ profile_form.timezone.label }}</label>
+                {{ profile_form.timezone }}
+            </div>
+
+            <label class="aurum-checkbox-row" for="{{ profile_form.privacy_hide_values.id_for_label }}">
+                {{ profile_form.privacy_hide_values }}
+                <span>{{ profile_form.privacy_hide_values.label }}</span>
+            </label>
+
+            <button type="submit" class="aurum-btn aurum-btn--primary">Salvar Preferências</button>
+        </form>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <section class="aurum-card">
+            <div class="aurum-card__header">
+                <h2 class="aurum-card__title">Alterar Senha</h2>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+                {% for field in password_form %}
+                <div class="aurum-form-group">
+                    <label class="aurum-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="aurum-btn aurum-btn--secondary">Atualizar Senha</button>
+            </form>
+        </section>
+
+        <section class="aurum-card aurum-card--gold">
+            <div class="aurum-card__header">
+                <h2 class="aurum-card__title">Privacidade & Direitos LGPD</h2>
+            </div>
+            <p class="aurum-page-subtitle" style="margin-bottom: 1rem;">
+                Consentimento registrado em: <strong>{{ user.lgpd_consent_at|date:"d/m/Y H:i"|default:"Não registrado" }}</strong>
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                <a href="{% url 'accounts:export_lgpd' %}" class="aurum-btn aurum-btn--gold">Exportar Meus Dados (JSON)</a>
+                <button type="button" class="aurum-btn aurum-btn--danger" data-modal-open="modal-delete-account">Excluir Conta</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+<dialog id="modal-delete-account" class="aurum-modal">
+    <div class="aurum-card__header">
+        <h3 class="aurum-card__title" style="color: var(--danger-400);">Excluir Conta Permanentemente</h3>
+        <button type="button" class="aurum-btn aurum-btn--secondary aurum-btn--sm" data-modal-close>Cancelar</button>
+    </div>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1rem;">
+        Esta ação é irreversível e removerá todos os seus registros financeiros do AURUM.
+    </p>
+    <form method="post" action="{% url 'accounts:delete_account' %}">
+        {% csrf_token %}
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ delete_form.confirm_password.id_for_label }}">{{ delete_form.confirm_password.label }}</label>
+            {{ delete_form.confirm_password }}
+        </div>
+        <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--full">Confirmar Exclusão Definitiva</button>
+    </form>
+</dialog>
+{% endblock %}

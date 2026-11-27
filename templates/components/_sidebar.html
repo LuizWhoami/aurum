@@ -1,0 +1,54 @@
+{% load aurum_tags %}
+<div id="aurum-sidebar-backdrop" class="aurum-sidebar-backdrop"></div>
+<aside id="aurum-sidebar" class="aurum-sidebar" aria-label="Navegação principal">
+    <div class="aurum-brand">
+        <a href="{% url 'core:home' %}" class="aurum-brand__logo">
+            <span class="aurum-brand__mark">AU</span>
+            <span>AURUM</span>
+        </a>
+    </div>
+
+    <nav class="aurum-nav">
+        <div>
+            <div class="aurum-nav__group-title">Visão Geral</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'core:home' %}" class="aurum-nav__link {% active_nav '/' %}">
+                        <span>Painel Principal</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="aurum-nav__group-title">Movimentação (Fase 2–3)</div>
+            <ul class="aurum-nav__list">
+                <li><span class="aurum-nav__link"><span>Contas e Carteiras</span><span class="aurum-nav__badge">Fase 2</span></span></li>
+                <li><span class="aurum-nav__link"><span>Lançamentos</span><span class="aurum-nav__badge">Fase 2</span></span></li>
+                <li><span class="aurum-nav__link"><span>Categorias</span><span class="aurum-nav__badge">Fase 2</span></span></li>
+                <li><span class="aurum-nav__link"><span>Cartões de Crédito</span><span class="aurum-nav__badge">Fase 3</span></span></li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="aurum-nav__group-title">Patrimônio & Controle (Fase 4–6)</div>
+            <ul class="aurum-nav__list">
+                <li><span class="aurum-nav__link"><span>Orçamentos & Metas</span><span class="aurum-nav__badge">Fase 4</span></span></li>
+                <li><span class="aurum-nav__link"><span>Dívidas & Investimentos</span><span class="aurum-nav__badge">Fase 4–5</span></span></li>
+                <li><span class="aurum-nav__link"><span>Projeção & Relatórios</span><span class="aurum-nav__badge">Fase 5–6</span></span></li>
+                <li><span class="aurum-nav__link"><span>Importação & Auditoria</span><span class="aurum-nav__badge">Fase 6</span></span></li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="aurum-nav__group-title">Sistema</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'accounts:profile' %}" class="aurum-nav__link {% active_nav '/conta/configuracoes/' %}">
+                        <span>Configurações & LGPD</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</aside>

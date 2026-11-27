@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+
+{% block title %}Início — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Olá, {{ user.full_name }}</h1>
+        <p class="aurum-page-subtitle">Fase 1 concluída: núcleo financeiro, autenticação e privacidade LGPD ativos.</p>
+    </div>
+    <span class="aurum-badge aurum-badge--emerald">Sistema Operacional</span>
+</div>
+
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Patrimônio Líquido</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; color: var(--gold-400);">
+            {{ 0|brl }}
+        </div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Aguardando cadastro de carteiras (Fase 2)</div>
+    </article>
+
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Receitas do Mês</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; color: var(--emerald-400);">
+            {{ 0|brl }}
+        </div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Competência {{ selected_month|stringformat:"02d" }}/{{ selected_year }}</div>
+    </article>
+
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Despesas do Mês</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; color: var(--danger-400);">
+            {{ 0|brl }}
+        </div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Motor contábil pronto</div>
+    </article>
+
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Moeda & Ciclo</div>
+        <div class="tabular-nums" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem;">
+            {{ user.profile.currency }} · Dia {{ user.profile.month_start_day }}
+        </div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Configurável no perfil</div>
+    </article>
+</div>
+{% endblock %}

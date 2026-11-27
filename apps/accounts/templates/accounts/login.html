@@ -1,0 +1,36 @@
+{% extends "base_auth.html" %}
+{% block title %}Entrar — AURUM{% endblock %}
+{% block auth_subtitle %}Acesse sua central financeira privada{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    {% if form.non_field_errors %}
+    <div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">
+        {{ form.non_field_errors|striptags }}
+    </div>
+    {% endif %}
+
+    <div class="aurum-form-group">
+        <label class="aurum-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {% for error in form.username.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="aurum-form-group">
+        <label class="aurum-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+        {% for error in form.password.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+    </div>
+
+    <button type="submit" class="aurum-btn aurum-btn--primary aurum-btn--full" style="margin-top: 0.5rem;">
+        Entrar na Plataforma
+    </button>
+</form>
+
+<p style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: var(--text-secondary);">
+    Ainda não possui conta? <a href="{% url 'accounts:register' %}" style="color: var(--emerald-400); font-weight: 600;">Criar conta</a>
+</p>
+{% endblock %}
