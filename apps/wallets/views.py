@@ -1,24 +1,42 @@
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db.models import Q
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from apps.recurrences.models import RecurringRule
+from apps.transactions.models import LedgerAccount, LedgerLine, Transaction
 from .forms import WalletCreateForm, WalletUpdateForm
 from .models import Wallet
 from .selectors import get_consolidated_balance, get_user_wallets
-from .services import create_wallet, update_wallet
+from .services import create_wallet, delete_wallet, update_wallet
+
+
+def _wallet_has_links(wallet: Wallet) -> bool:
+    has_transactions = Transaction.objects.filter(
+        Q(wallet=wallet) | Q(destination_wallet=wallet)
+    ).exists()
+    has_recurrences = RecurringRule.objects.filter(wallet=wallet).exists()
+    source_ledger = LedgerAccount.objects.filter(user=wallet.user, wallet=wallet).first()
+    has_ledger_lines = (
+        LedgerLine.objects.filter(ledger_account=source_ledger).exists() if source_ledger else False
+    )
+    return has_transactions or has_recurrences or has_ledger_lines
 
 
 @require_GET
 def wallet_list_view(request):
     wallets = get_user_wallets(request.user, include_archived=True)
     consolidated_balance = get_consolidated_balance(request.user)
+    confirm_delete_wallet_id = request.session.pop("confirm_delete_wallet_id", None)
     return render(
         request,
         "wallets/wallet_list.html",
         {
             "wallets": wallets,
             "consolidated_balance": consolidated_balance,
+            "confirm_delete_wallet_id": confirm_delete_wallet_id,
         },
     )
 
@@ -70,9 +88,31 @@ def wallet_update_view(request, pk):
 @require_POST
 def wallet_delete_view(request, pk):
     wallet = get_object_or_404(Wallet, pk=pk, user=request.user)
+    confirmed = request.POST.get("confirm_delete") == "1"
+
+    if _wallet_has_links(wallet) and not confirmed:
+        request.session["confirm_delete_wallet_id"] = str(wallet.pk)
+        messages.error(
+            request,
+            f"Não é possível excluir uma carteira vinculada a lançamentos ou regras. Você realmente quer apagar a carteira \"{wallet.name}\"? Os vínculos serão transferidos para outra carteira.",
+        )
+        return redirect("wallets:list")
+
+    target_wallet_id = request.POST.get("target_wallet")
+    if target_wallet_id:
+        target_wallet = get_object_or_404(Wallet, pk=target_wallet_id, user=request.user)
+    else:
+        target_wallet = (
+            Wallet.objects.filter(user=request.user)
+            .exclude(pk=wallet.pk)
+            .order_by("is_archived", "name")
+            .first()
+        )
+
     try:
-        wallet.delete()
+        delete_wallet(wallet=wallet, target_wallet=target_wallet)
         messages.success(request, "Carteira excluída com sucesso.")
-    except ProtectedError:
-        messages.error(request, "Não é possível excluir uma carteira vinculada a lançamentos ou regras.")
+    except (ValidationError, ProtectedError) as exc:
+        msg = exc.messages[0] if isinstance(exc, ValidationError) and exc.messages else str(exc)
+        messages.error(request, msg)
     return redirect("wallets:list")

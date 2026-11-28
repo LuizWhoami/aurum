@@ -37,10 +37,18 @@
                 <span class="aurum-badge aurum-badge--emerald">Ativa</span>
                 {% endif %}
                 <a href="{% url 'wallets:update' wallet.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
-                <form method="post" action="{% url 'wallets:delete' wallet.pk %}" style="display:inline;" onsubmit="return confirm('Excluir esta conta?');">
+                {% if confirm_delete_wallet_id == wallet.pk|stringformat:"s" %}
+                <form method="post" action="{% url 'wallets:delete' wallet.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="confirm_delete" value="1">
+                    <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Sim, apagar</button>
+                </form>
+                {% else %}
+                <form method="post" action="{% url 'wallets:delete' wallet.pk %}" style="display:inline;">
                     {% csrf_token %}
                     <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
                 </form>
+                {% endif %}
             </div>
         </div>
 
