@@ -1,36 +1,101 @@
-{% extends "base_auth.html" %}
-{% block title %}Entrar — AURUM{% endblock %}
-{% block auth_subtitle %}Acesse sua central financeira privada{% endblock %}
+{% extends "base.html" %}
+{% block title %}Acesso — AURUM{% endblock %}
+{% block auth_content %}
+<div class="aurum-auth-bg" aria-hidden="true"></div>
+<div class="aurum-auth-glow" aria-hidden="true"></div>
 
-{% block content %}
-<form method="post" novalidate>
-    {% csrf_token %}
-    <input type="hidden" name="next" value="{{ next }}">
+<div class="aurum-auth-shell">
+    <section class="aurum-auth-hero" aria-label="Terminal AURUM">
+        <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:2rem;">
+                <div class="aurum-brand__logo">
+                    <span class="aurum-brand__mark">AU</span>
+                    <span>AURUM</span>
+                </div>
+                <span class="aurum-hud-tag"><span class="aurum-hud-dot"></span>Terminal Ativo</span>
+            </div>
 
-    {% if form.non_field_errors %}
-    <div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">
-        {{ form.non_field_errors|striptags }}
-    </div>
-    {% endif %}
+            <h1 style="margin:0;font-size:1.75rem;line-height:1.2;letter-spacing:-0.025em;">Engenharia financeira de precisão para o seu patrimônio.</h1>
+            <p class="aurum-page-subtitle" style="margin-top:0.85rem;line-height:1.65;">Contas consolidadas, cartões, projeção de caixa, investimentos e conciliação contábil em tempo real.</p>
+        </div>
 
-    <div class="aurum-form-group">
-        <label class="aurum-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-        {{ form.username }}
-        {% for error in form.username.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
-    </div>
+        <div class="aurum-auth-metrics">
+            <div class="aurum-auth-stat">
+                <div class="aurum-auth-stat__k">Contabilidade</div>
+                <div class="aurum-auth-stat__v">Partidas Dobradas</div>
+            </div>
+            <div class="aurum-auth-stat">
+                <div class="aurum-auth-stat__k">Visão Futura</div>
+                <div class="aurum-auth-stat__v">Projeção de Caixa</div>
+            </div>
+            <div class="aurum-auth-stat">
+                <div class="aurum-auth-stat__k">Privacidade</div>
+                <div class="aurum-auth-stat__v">Isolamento &amp; LGPD</div>
+            </div>
+            <div class="aurum-auth-stat">
+                <div class="aurum-auth-stat__k">Conciliação</div>
+                <div class="aurum-auth-stat__v">CSV &amp; OFX SHA-256</div>
+            </div>
+        </div>
+    </section>
 
-    <div class="aurum-form-group">
-        <label class="aurum-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-        {{ form.password }}
-        {% for error in form.password.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
-    </div>
+    <section class="aurum-auth-panel">
+        <div style="margin-bottom:1.55rem;">
+            <div class="aurum-page-subtitle" style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-400);margin-bottom:0.35rem;">Autenticação Segura</div>
+            <h2 style="margin:0;font-size:1.4rem;font-weight:700;letter-spacing:-0.02em;">Entrar no sistema</h2>
+        </div>
 
-    <button type="submit" class="aurum-btn aurum-btn--primary aurum-btn--full" style="margin-top: 0.5rem;">
-        Entrar na Plataforma
-    </button>
-</form>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="aurum-alert aurum-alert--error" style="margin-bottom:1rem;">{{ form.non_field_errors|striptags }}</div>
+            {% endif %}
 
-<p style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: var(--text-secondary);">
-    Ainda não possui conta? <a href="{% url 'accounts:register' %}" style="color: var(--emerald-400); font-weight: 600;">Criar conta</a>
-</p>
+            {% for field in form %}
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% if field.field.widget.input_type == "password" %}
+                <div class="aurum-input-wrap">
+                    {{ field }}
+                    <button type="button" class="aurum-eye-btn" data-toggle-password="{{ field.id_for_label }}" aria-label="Mostrar ou ocultar senha" title="Mostrar ou ocultar senha">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+                {% else %}
+                {{ field }}
+                {% endif %}
+                {% for err in field.errors %}
+                <span class="aurum-field-error">{{ err }}</span>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <div style="display:flex;justify-content:flex-end;margin-bottom:1.2rem;">
+                {% url 'accounts:password_reset' as reset_url %}
+                {% if reset_url %}
+                <a href="{{ reset_url }}" style="font-size:0.78rem;color:var(--gold-400);">Recuperar acesso</a>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="aurum-btn aurum-btn--primary" style="width:100%;min-height:42px;">Iniciar Sessão &rarr;</button>
+        </form>
+
+        <div style="margin-top:1.5rem;padding-top:1.15rem;border-top:1px solid var(--border-subtle);text-align:center;font-size:0.83rem;color:var(--text-secondary);">
+            Novo por aqui?
+            <a href="{% url 'accounts:register' %}" style="color:var(--gold-400);font-weight:600;margin-left:0.25rem;">Criar conta</a>
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.getAttribute("data-toggle-password"));
+      if (input) input.type = input.type === "password" ? "text" : "password";
+    });
+  });
+});
+</script>
 {% endblock %}

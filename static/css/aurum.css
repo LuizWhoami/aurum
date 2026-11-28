@@ -147,3 +147,42 @@ html[data-sidebar-collapsed="true"] .aurum-main { margin-left: var(--sidebar-w-c
   .aurum-content { padding: 1.15rem 1rem 2.5rem; }
   .aurum-topbar { padding: 0 1rem; }
 }
+
+.aurum-auth-shell { width: 100%; max-width: 1020px; display: grid; grid-template-columns: 1.05fr 0.95fr; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-float); }
+.aurum-auth-hero { padding: 2.5rem; background: linear-gradient(165deg, rgba(214, 179, 106, 0.09) 0%, rgba(16, 20, 29, 0.96) 55%, var(--bg-canvas) 100%); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+.aurum-auth-panel { padding: 2.5rem 2.25rem; display: flex; flex-direction: column; justify-content: center; background: var(--bg-surface); }
+.aurum-auth-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); }
+.aurum-auth-features li { display: flex; align-items: center; gap: 0.6rem; }
+.aurum-auth-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-400); flex-shrink: 0; }
+.aurum-input-wrap { position: relative; display: flex; align-items: center; }
+.aurum-input-wrap .aurum-input { padding-right: 2.6rem; }
+.aurum-eye-btn { position: absolute; right: 0.55rem; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.25rem; display: grid; place-items: center; transition: color var(--transition-fast); }
+.aurum-eye-btn:hover { color: var(--gold-400); }
+@media (max-width: 860px) {
+  .aurum-auth-shell { grid-template-columns: 1fr; max-width: 460px; }
+  .aurum-auth-hero { display: none; }
+  .aurum-auth-panel { padding: 1.85rem 1.4rem; }
+}
+
+.aurum-auth-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: linear-gradient(rgba(214, 179, 106, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(214, 179, 106, 0.045) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(circle at 50% 42%, #000 25%, transparent 78%); }
+.aurum-auth-glow { position: fixed; width: 520px; height: 520px; border-radius: 50%; top: -140px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(214, 179, 106, 0.14) 0%, rgba(54, 201, 143, 0.04) 45%, transparent 72%); filter: blur(28px); pointer-events: none; z-index: 0; }
+.aurum-auth-shell { position: relative; z-index: 1; width: 100%; max-width: 1040px; display: grid; grid-template-columns: 1.08fr 0.92fr; background: rgba(13, 17, 25, 0.88); backdrop-filter: blur(18px); border: 1px solid rgba(214, 179, 106, 0.24); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset; }
+.aurum-auth-shell::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold-400), var(--emerald-400), transparent); opacity: 0.85; }
+.aurum-auth-hero { padding: 2.6rem; background: radial-gradient(circle at 15% 15%, rgba(214, 179, 106, 0.12), transparent 55%), linear-gradient(180deg, rgba(16, 20, 29, 0.72), rgba(9, 11, 16, 0.92)); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+
+.aurum-hud-tag { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid rgba(214, 179, 106, 0.32); background: rgba(214, 179, 106, 0.08); color: var(--gold-300); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.aurum-hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald-400); box-shadow: 0 0 8px var(--emerald-400); }
+.aurum-auth-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.aurum-auth-stat { padding: 0.8rem 0.9rem; border-radius: 10px; background: rgba(23, 28, 39, 0.72); border: 1px solid var(--border-subtle); }
+.aurum-auth-stat__k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.aurum-auth-stat__v { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-top: 0.2rem; }
+.aurum-auth-panel { padding: 2.5rem 2.3rem; display: flex; flex-direction: column; justify-content: center; background: rgba(20, 25, 36, 0.82); }
+.aurum-input-wrap { position: relative; display: flex; align-items: center; }
+.aurum-input-wrap .aurum-input { padding-right: 2.6rem; }
+.aurum-eye-btn { position: absolute; right: 0.55rem; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.25rem; display: grid; place-items: center; transition: color var(--transition-fast); }
+.aurum-eye-btn:hover { color: var(--gold-400); }
+@media (max-width: 860px) {
+  .aurum-auth-shell { grid-template-columns: 1fr; max-width: 450px; border-radius: 14px; }
+  .aurum-auth-hero { display: none; }
+  .aurum-auth-panel { padding: 1.85rem 1.4rem; }
+}
