@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}{{ debt.name }} — Dívidas | AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{{ debt.name }}</h1>
+        <p class="aurum-page-subtitle">{{ debt.get_debt_type_display }}{% if debt.creditor %} · {{ debt.creditor }}{% endif %} · Taxa: {{ debt.interest_rate_monthly }}% a.m.</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'debts:list' %}" class="aurum-btn aurum-btn--secondary">Dívidas</a>
+        <a href="{% url 'debts:update' debt.pk %}" class="aurum-btn aurum-btn--secondary">Editar</a>
+        <form method="post" action="{% url 'debts:delete' debt.pk %}">{% csrf_token %}<button type="submit" class="aurum-btn aurum-btn--danger">Excluir</button></form>
+    </div>
+</div>
+<div class="aurum-grid aurum-grid--3" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card"><div class="aurum-page-subtitle">Saldo Devedor Atual</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--danger-400); margin-top: 0.3rem;">{{ debt.current_balance|brl }}</div></article>
+    <article class="aurum-card"><div class="aurum-page-subtitle">Principal Já Amortizado ({{ debt.payoff_pct }}%)</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--emerald-400); margin-top: 0.3rem;">{{ debt.amortized_amount|brl }}</div></article>
+    <article class="aurum-card aurum-card--gold"><div class="aurum-page-subtitle">Valor Original Contratado</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ debt.original_amount|brl }}</div></article>
+</div>
+<div class="aurum-grid aurum-grid--2">
+    {% if payment_form %}
+    <section class="aurum-card">
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Registrar Pagamento / Amortização</h2></div>
+        <form method="post" action="{% url 'debts:pay' debt.pk %}">
+            {% csrf_token %}
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ payment_form.wallet.id_for_label }}">{{ payment_form.wallet.label }}</label>{{ payment_form.wallet }}</div>
+            <div class="aurum-grid aurum-grid--2">
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ payment_form.principal_paid.id_for_label }}">{{ payment_form.principal_paid.label }}</label>{{ payment_form.principal_paid }}</div>
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ payment_form.interest_paid.id_for_label }}">{{ payment_form.interest_paid.label }}</label>{{ payment_form.interest_paid }}</div>
+            </div>
+            <div class="aurum-grid aurum-grid--2">
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ payment_form.payment_date.id_for_label }}">{{ payment_form.payment_date.label }}</label>{{ payment_form.payment_date }}</div>
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ payment_form.category.id_for_label }}">{{ payment_form.category.label }}</label>{{ payment_form.category }}</div>
+            </div>
+            <label class="aurum-checkbox-row" for="{{ payment_form.installment_paid.id_for_label }}">{{ payment_form.installment_paid }}<span>{{ payment_form.installment_paid.label }}</span></label>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ payment_form.notes.id_for_label }}">{{ payment_form.notes.label }}</label>{{ payment_form.notes }}</div>
+            <button type="submit" class="aurum-btn aurum-btn--primary">Confirmar Pagamento</button>
+        </form>
+    </section>
+    {% endif %}
+    <section class="aurum-card" {% if not payment_form %}style="grid-column: 1 / -1;"{% endif %}>
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Histórico de Amortizações</h2></div>
+        <div class="aurum-table-wrap">
+            <table class="aurum-table">
+                <thead><tr><th>Data</th><th>Carteira</th><th class="text-right">Principal</th><th class="text-right">Juros</th><th class="text-right">Total Pago</th></tr></thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td class="tabular-nums">{{ p.payment_date|date:"d/m/Y" }}</td>
+                        <td>{{ p.wallet.name }}{% if p.transaction %}<div><a href="{% url 'transactions:detail' p.transaction.pk %}" style="font-size: 0.74rem; color: var(--gold-400);">Ver lançamento →</a></div>{% endif %}</td>
+                        <td class="text-right tabular-nums sensitive-value" style="color: var(--emerald-400);">{{ p.principal_paid|brl }}</td>
+                        <td class="text-right tabular-nums sensitive-value" style="color: var(--warning-400);">{{ p.interest_paid|brl }}</td>
+                        <td class="text-right tabular-nums sensitive-value" style="font-weight: 600;">{{ p.total_paid|brl }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Nenhum pagamento registrado para esta dívida.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

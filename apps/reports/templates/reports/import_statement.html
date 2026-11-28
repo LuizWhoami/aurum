@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Importar Extrato CSV/OFX — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Importação de Extratos (CSV / OFX)</h1>
+        <p class="aurum-page-subtitle">Conciliação bancária com proteção criptográfica (SHA-256) contra lançamentos duplicados.</p>
+    </div>
+    <a href="{% url 'reports:dashboard' %}" class="aurum-btn aurum-btn--secondary">Relatórios</a>
+</div>
+
+<div class="aurum-grid aurum-grid--2">
+    <section class="aurum-card">
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Enviar Arquivo de Extrato</h2></div>
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">{{ form.non_field_errors|striptags }}</div>{% endif %}
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.wallet.id_for_label }}">{{ form.wallet.label }}</label>{{ form.wallet }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.file_format.id_for_label }}">{{ form.file_format.label }}</label>{{ form.file_format }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.statement_file.id_for_label }}">{{ form.statement_file.label }}</label>{{ form.statement_file }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.default_expense_category.id_for_label }}">{{ form.default_expense_category.label }}</label>{{ form.default_expense_category }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.default_income_category.id_for_label }}">{{ form.default_income_category.label }}</label>{{ form.default_income_category }}</div>
+            <button type="submit" class="aurum-btn aurum-btn--primary">Processar Extrato</button>
+        </form>
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); font-size: 0.78rem;" class="aurum-page-subtitle">
+            <strong>Layout CSV aceito:</strong> colunas <code>data;descricao;valor</code> (ex.: <code>27/11/2026;Supermercado;-245,90</code>). Valores positivos entram como Receita e negativos como Despesa.
+        </div>
+    </section>
+
+    <section class="aurum-card">
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Histórico de Lotes Importados</h2></div>
+        <div class="aurum-table-wrap">
+            <table class="aurum-table">
+                <thead><tr><th>Arquivo</th><th>Carteira</th><th class="text-right">Novos</th><th class="text-right">Duplicados</th></tr></thead>
+                <tbody>
+                    {% for b in batches %}
+                    <tr>
+                        <td><strong>{{ b.file_name }}</strong><div class="aurum-page-subtitle" style="font-size: 0.73rem;">{{ b.get_file_format_display }} · {{ b.created_at|date:"d/m/Y H:i" }}</div></td>
+                        <td>{{ b.wallet.name }}</td>
+                        <td class="text-right tabular-nums" style="color: var(--emerald-400); font-weight: 700;">{{ b.imported_count }}</td>
+                        <td class="text-right tabular-nums" style="color: var(--gold-400);">{{ b.duplicate_count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Nenhum lote importado ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

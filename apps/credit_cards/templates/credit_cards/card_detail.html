@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+
+{% block title %}{{ card.name }} — Faturas | AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{{ card }}</h1>
+        <p class="aurum-page-subtitle">{{ card.get_brand_display }} · Fecha dia {{ card.closing_day }} · Vence dia {{ card.due_day }}</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'credit_cards:list' %}" class="aurum-btn aurum-btn--secondary">Cartões</a>
+        <a href="{% url 'credit_cards:update' card.pk %}" class="aurum-btn aurum-btn--secondary">Editar</a>
+        <a href="{% url 'credit_cards:purchase_create' %}?card={{ card.pk }}" class="aurum-btn aurum-btn--primary">+ Nova Compra</a>
+    </div>
+</div>
+
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Limite Total</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.35rem; font-weight: 700; margin-top: 0.3rem;">{{ card.credit_limit|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Limite Utilizado</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.35rem; font-weight: 700; color: var(--warning-400); margin-top: 0.3rem;">{{ used_limit|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Limite Disponível</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.35rem; font-weight: 700; color: var(--emerald-400); margin-top: 0.3rem;">{{ available_limit|brl }}</div>
+    </article>
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Saldo da Fatura Selecionada</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.35rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">
+            {% if active_statement %}{{ active_statement.remaining_amount|brl }}{% else %}{{ 0|brl }}{% endif %}
+        </div>
+    </article>
+</div>
+
+{% if statements %}
+<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
+    {% for stmt in statements %}
+    <a href="?statement={{ stmt.pk }}" class="aurum-btn aurum-btn--sm {% if active_statement and active_statement.pk == stmt.pk %}aurum-btn--primary{% else %}aurum-btn--secondary{% endif %}">
+        {{ stmt.reference_month|date:"m/Y" }} · {{ stmt.get_status_display }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if active_statement %}
+<section class="aurum-card">
+    <div class="aurum-card__header">
+        <div>
+            <h2 class="aurum-card__title">Fatura {{ active_statement.reference_month|date:"m/Y" }}</h2>
+            <p class="aurum-page-subtitle" style="font-size: 0.8rem;">
+                Fechamento: {{ active_statement.closing_date|date:"d/m/Y" }} · Vencimento: {{ active_statement.due_date|date:"d/m/Y" }} ·
+                Total: <strong class="tabular-nums sensitive-value">{{ active_statement.total_amount|brl }}</strong> ·
+                Pago: <strong class="tabular-nums sensitive-value">{{ active_statement.paid_amount|brl }}</strong>
+            </p>
+        </div>
+        {% if payment_form %}
+        <button type="button" class="aurum-btn aurum-btn--gold" data-modal-open="modal-pay-statement">Pagar Fatura</button>
+        {% else %}
+        <span class="aurum-badge aurum-badge--emerald">{{ active_statement.get_status_display }}</span>
+        {% endif %}
+    </div>
+
+    <div class="aurum-table-wrap">
+        <table class="aurum-table">
+            <thead>
+                <tr>
+                    <th>Data Compra</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Parcela</th>
+                    <th class="text-right">Valor</th>
+                    <th class="text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in statement_transactions %}
+                <tr style="{% if tx.status == 'REVERSED' %}opacity: 0.55; text-decoration: line-through;{% endif %}">
+                    <td class="tabular-nums">{{ tx.settlement_date|date:"d/m/Y" }}</td>
+                    <td><a href="{% url 'transactions:detail' tx.pk %}" style="font-weight: 600;">{{ tx.description }}</a></td>
+                    <td>{{ tx.category|default:"—" }}</td>
+                    <td class="tabular-nums">
+                        {% if tx.installment_plan %}
+                        {{ tx.installment_number }}/{{ tx.installment_plan.installments_count }}
+                        {% else %}
+                        À vista
+                        {% endif %}
+                    </td>
+                    <td class="text-right tabular-nums sensitive-value" style="font-weight: 600;">{{ tx.amount|brl }}</td>
+                    <td class="text-right">
+                        <a href="{% url 'transactions:detail' tx.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Detalhes</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        Nenhum lançamento registrado nesta fatura.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if payment_form %}
+<dialog id="modal-pay-statement" class="aurum-modal">
+    <div class="aurum-card__header">
+        <h3 class="aurum-card__title">Pagar Fatura {{ active_statement.reference_month|date:"m/Y" }}</h3>
+        <button type="button" class="aurum-btn aurum-btn--secondary aurum-btn--sm" data-modal-close>Cancelar</button>
+    </div>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1rem;">
+        O pagamento debita a carteira escolhida e abate o saldo devedor da fatura sem duplicar despesas nos relatórios.
+    </p>
+    <form method="post" action="{% url 'credit_cards:statement_pay' active_statement.pk %}">
+        {% csrf_token %}
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ payment_form.wallet.id_for_label }}">{{ payment_form.wallet.label }}</label>
+            {{ payment_form.wallet }}
+        </div>
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ payment_form.amount.id_for_label }}">{{ payment_form.amount.label }}</label>
+            {{ payment_form.amount }}
+        </div>
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ payment_form.payment_date.id_for_label }}">{{ payment_form.payment_date.label }}</label>
+            {{ payment_form.payment_date }}
+        </div>
+        <button type="submit" class="aurum-btn aurum-btn--primary aurum-btn--full">Confirmar Pagamento</button>
+    </form>
+</dialog>
+{% endif %}
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 2.5rem;">
+    <p class="aurum-page-subtitle">Ainda não há faturas geradas para este cartão. Lance a primeira compra para abrir automaticamente o ciclo.</p>
+</section>
+{% endif %}
+{% endblock %}

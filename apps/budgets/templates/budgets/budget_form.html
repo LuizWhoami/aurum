@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Editar Orçamento{% else %}Novo Orçamento{% endif %} — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{% if is_edit %}Editar Orçamento{% else %}Novo Orçamento Mensal{% endif %}</h1>
+        <p class="aurum-page-subtitle">Competência {{ selected_month|stringformat:"02d" }}/{{ selected_year }}</p>
+    </div>
+    <a href="{% url 'budgets:list' %}" class="aurum-btn aurum-btn--secondary">Voltar</a>
+</div>
+<section class="aurum-card" style="max-width: 580px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">{{ form.non_field_errors|striptags }}</div>{% endif %}
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.planned_amount.id_for_label }}">{{ form.planned_amount.label }}</label>
+                {{ form.planned_amount }}
+                {% for error in form.planned_amount.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.alert_threshold_pct.id_for_label }}">{{ form.alert_threshold_pct.label }}</label>
+                {{ form.alert_threshold_pct }}
+            </div>
+        </div>
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+        </div>
+        <button type="submit" class="aurum-btn aurum-btn--primary">Salvar Orçamento</button>
+    </form>
+</section>
+{% endblock %}

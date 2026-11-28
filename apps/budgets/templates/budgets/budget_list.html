@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}Orçamentos — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Orçamentos Mensais</h1>
+        <p class="aurum-page-subtitle">Acompanhamento de tetos de gasto por categoria · Competência {{ selected_month|stringformat:"02d" }}/{{ selected_year }}</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <form method="post" action="{% url 'budgets:copy_previous' %}">
+            {% csrf_token %}
+            <button type="submit" class="aurum-btn aurum-btn--secondary">Copiar Mês Anterior</button>
+        </form>
+        <a href="{% url 'budgets:create' %}" class="aurum-btn aurum-btn--primary">+ Novo Orçamento</a>
+    </div>
+</div>
+
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Total Orçado ({{ selected_month|stringformat:"02d" }}/{{ selected_year }})</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ overview.total_planned|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Realizado nas Categorias Orçadas</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; margin-top: 0.3rem;">{{ overview.total_spent|brl }}</div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.25rem;">{{ overview.raw_overall_pct }}% do teto global</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Saldo Disponível no Orçamento</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: {% if overview.total_remaining < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %}; margin-top: 0.3rem;">{{ overview.total_remaining|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Despesas Fora de Orçamento</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--warning-400); margin-top: 0.3rem;">{{ overview.unbudgeted_expenses|brl }}</div>
+    </article>
+</div>
+
+{% if overview.items %}
+<div class="aurum-grid aurum-grid--2">
+    {% for item in overview.items %}
+    <article class="aurum-card">
+        <div class="aurum-card__header">
+            <div>
+                <h2 class="aurum-card__title">{{ item.budget.category }}</h2>
+                {% if item.budget.notes %}<p class="aurum-page-subtitle" style="font-size: 0.78rem;">{{ item.budget.notes }}</p>{% endif %}
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                {% if item.status_code == 'EXCEEDED' %}
+                <span class="aurum-badge" style="background: rgba(239,68,68,0.16); color: var(--danger-400);">{{ item.status_label }}</span>
+                {% elif item.status_code == 'WARNING' %}
+                <span class="aurum-badge aurum-badge--gold">{{ item.status_label }}</span>
+                {% else %}
+                <span class="aurum-badge aurum-badge--emerald">{{ item.status_label }}</span>
+                {% endif %}
+                <a href="{% url 'budgets:update' item.budget.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+                <form method="post" action="{% url 'budgets:delete' item.budget.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                </form>
+            </div>
+        </div>
+        <div style="margin-top: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 0.4rem;">
+                <span class="aurum-page-subtitle">Gasto: <strong class="tabular-nums sensitive-value" style="color: var(--text-primary);">{{ item.spent|brl }}</strong></span>
+                <span class="aurum-page-subtitle">Teto: <strong class="tabular-nums sensitive-value" style="color: var(--gold-400);">{{ item.budget.planned_amount|brl }}</strong></span>
+            </div>
+            <div style="height: 9px; background: var(--bg-input); border-radius: 999px; overflow: hidden;">
+                <div style="height: 100%; width: {{ item.bar_pct }}%; background: {% if item.status_code == 'EXCEEDED' %}var(--danger-500){% elif item.status_code == 'WARNING' %}var(--warning-500){% else %}var(--emerald-500){% endif %};"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.76rem; margin-top: 0.35rem;" class="aurum-page-subtitle">
+                <span class="tabular-nums">{{ item.raw_pct }}% consumido (alerta em {{ item.budget.alert_threshold_pct }}%)</span>
+                <span class="tabular-nums sensitive-value">{% if item.remaining >= 0 %}Restam {{ item.remaining|brl }}{% else %}Excedido em {{ item.remaining|brl }}{% endif %}</span>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Nenhum orçamento definido para {{ selected_month|stringformat:"02d" }}/{{ selected_year }}</h2>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">Defina tetos mensais por categoria para receber alertas preventivos antes de estourar o planejamento.</p>
+    <a href="{% url 'budgets:create' %}" class="aurum-btn aurum-btn--primary">Criar Primeiro Orçamento</a>
+</section>
+{% endif %}
+{% endblock %}

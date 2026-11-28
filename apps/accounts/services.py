@@ -1,11 +1,12 @@
 from django.db import transaction
 from django.utils import timezone
+from apps.categories.services import seed_default_categories
 from .models import User, UserProfile
 
 
 @transaction.atomic
 def register_user(*, email: str, full_name: str, password: str, lgpd_accepted: bool) -> User:
-    """Cria usuário, perfil financeiro padrão e carimba aceite LGPD de forma atômica."""
+    """Cria usuário, perfil financeiro padrão, categorias iniciais e carimba aceite LGPD."""
     if not lgpd_accepted:
         raise ValueError("O aceite dos termos de privacidade (LGPD) é obrigatório.")
 
@@ -16,17 +17,16 @@ def register_user(*, email: str, full_name: str, password: str, lgpd_accepted: b
         lgpd_consent_at=timezone.now(),
     )
     UserProfile.objects.create(user=user)
+    seed_default_categories(user)
     return user
 
 
 def ensure_user_profile(user: User) -> UserProfile:
-    """Garante que qualquer usuário (inclusive criado via createsuperuser) tenha perfil."""
     profile, _ = UserProfile.objects.get_or_create(user=user)
     return profile
 
 
 def export_user_personal_data(user: User) -> dict:
-    """Gera pacote estruturado de portabilidade de dados pessoais conforme LGPD."""
     profile = ensure_user_profile(user)
     return {
         "exported_at": timezone.now().isoformat(),
@@ -50,5 +50,4 @@ def export_user_personal_data(user: User) -> dict:
 
 @transaction.atomic
 def delete_user_account(user: User) -> None:
-    """Executa exclusão definitiva da conta e dados associados (Direito ao Esquecimento LGPD)."""
     user.delete()

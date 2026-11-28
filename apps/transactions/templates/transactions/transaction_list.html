@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+
+{% block title %}Lançamentos — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Lançamentos Financeiros</h1>
+        <p class="aurum-page-subtitle">Receitas, despesas, transferências e rastreabilidade contábil.</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'transactions:create' %}?type=INCOME" class="aurum-btn aurum-btn--secondary">+ Receita</a>
+        <a href="{% url 'transactions:create' %}?type=TRANSFER" class="aurum-btn aurum-btn--secondary">⇄ Transferência</a>
+        <a href="{% url 'transactions:create' %}?type=EXPENSE" class="aurum-btn aurum-btn--primary">+ Nova Despesa</a>
+    </div>
+</div>
+
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Receitas Efetivadas ({{ selected_month|stringformat:"02d" }}/{{ selected_year }})</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.4rem; font-weight: 700; color: var(--emerald-400); margin-top: 0.3rem;">
+            {{ totals.income|brl }}
+        </div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Despesas Efetivadas ({{ selected_month|stringformat:"02d" }}/{{ selected_year }})</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.4rem; font-weight: 700; color: var(--danger-400); margin-top: 0.3rem;">
+            {{ totals.expense|brl }}
+        </div>
+    </article>
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Resultado Líquido do Mês</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.4rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">
+            {{ totals.net_result|brl }}
+        </div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Registros Encontrados</div>
+        <div class="tabular-nums" style="font-size: 1.4rem; font-weight: 700; margin-top: 0.3rem;">
+            {{ page_obj.paginator.count }}
+        </div>
+    </article>
+</div>
+
+<section class="aurum-card" style="margin-bottom: 1.25rem;">
+    <form method="get" class="aurum-grid aurum-grid--4" style="align-items: end;">
+        <div class="aurum-form-group" style="margin-bottom: 0;">
+            <label class="aurum-label" for="f-q">Busca</label>
+            <input id="f-q" type="text" name="q" value="{{ filters.q }}" class="aurum-input" placeholder="Descrição ou nota...">
+        </div>
+        <div class="aurum-form-group" style="margin-bottom: 0;">
+            <label class="aurum-label" for="f-type">Tipo</label>
+            <select id="f-type" name="tx_type" class="aurum-input">
+                <option value="">Todos</option>
+                {% for val, label in tx_types %}
+                <option value="{{ val }}" {% if filters.tx_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="aurum-form-group" style="margin-bottom: 0;">
+            <label class="aurum-label" for="f-status">Situação</label>
+            <select id="f-status" name="status" class="aurum-input">
+                <option value="">Todas</option>
+                {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="aurum-form-group" style="margin-bottom: 0;">
+            <label class="aurum-label" for="f-wallet">Conta / Carteira</label>
+            <select id="f-wallet" name="wallet" class="aurum-input">
+                <option value="">Todas</option>
+                {% for w in wallets %}
+                <option value="{{ w.id }}" {% if filters.wallet == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="aurum-form-group" style="margin-bottom: 0;">
+            <label class="aurum-label" for="f-from">Competência (De)</label>
+            <input id="f-from" type="date" name="date_from" value="{{ filters.date_from }}" class="aurum-input">
+        </div>
+        <div class="aurum-form-group" style="margin-bottom: 0;">
+            <label class="aurum-label" for="f-to">Competência (Até)</label>
+            <input id="f-to" type="date" name="date_to" value="{{ filters.date_to }}" class="aurum-input">
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="aurum-btn aurum-btn--primary">Filtrar</button>
+            <a href="{% url 'transactions:list' %}" class="aurum-btn aurum-btn--secondary">Limpar</a>
+        </div>
+    </form>
+</section>
+
+<section class="aurum-card">
+    <div class="aurum-table-wrap">
+        <table class="aurum-table">
+            <thead>
+                <tr>
+                    <th>Competência</th>
+                    <th>Descrição</th>
+                    <th>Categoria / Fluxo</th>
+                    <th>Conta / Cartão</th>
+                    <th>Situação</th>
+                    <th class="text-right">Valor</th>
+                    <th class="text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in page_obj %}
+                <tr style="{% if tx.status == 'REVERSED' %}opacity: 0.55; text-decoration: line-through;{% endif %}">
+                    <td class="tabular-nums">{{ tx.competence_date|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'transactions:detail' tx.pk %}" style="font-weight: 600;">{{ tx.description }}</a>
+                        {% if tx.due_date != tx.competence_date %}
+                        <div class="aurum-page-subtitle" style="font-size: 0.74rem;">Venc.: {{ tx.due_date|date:"d/m/Y" }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if tx.tx_type == 'TRANSFER' %}
+                            <span class="aurum-badge">Transferência</span>
+                        {% elif tx.tx_type == 'CARD_PAYMENT' %}
+                            <span class="aurum-badge aurum-badge--gold">Pagamento Fatura</span>
+                        {% elif tx.tx_type == 'REVERSAL' %}
+                            <span class="aurum-badge aurum-badge--gold">Estorno</span>
+                        {% elif tx.category %}
+                            <span>{{ tx.category }}</span>
+                        {% else %}
+                            <span>—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if tx.tx_type == 'TRANSFER' %}
+                            {{ tx.wallet.name }} → {{ tx.destination_wallet.name }}
+                        {% elif tx.credit_card and tx.tx_type == 'EXPENSE' %}
+                            {{ tx.credit_card.name }}
+                        {% else %}
+                            {{ tx.wallet.name|default:"—" }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if tx.status == 'SETTLED' %}
+                            <span class="aurum-badge aurum-badge--emerald">{{ tx.get_status_display }}</span>
+                        {% elif tx.status == 'PENDING' %}
+                            <span class="aurum-badge aurum-badge--gold">{{ tx.get_status_display }}</span>
+                        {% else %}
+                            <span class="aurum-badge">{{ tx.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-right tabular-nums sensitive-value" style="font-weight: 600; color: {% if tx.tx_type == 'INCOME' %}var(--emerald-400){% elif tx.tx_type == 'EXPENSE' %}var(--danger-400){% else %}var(--info-400){% endif %};">
+                        {% if tx.tx_type == 'EXPENSE' %}-{% elif tx.tx_type == 'INCOME' %}+{% endif %}{{ tx.amount|brl }}
+                    </td>
+                    <td class="text-right">
+                        <div style="display: inline-flex; gap: 0.4rem; justify-content: flex-end;">
+                            <a href="{% url 'transactions:detail' tx.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Detalhes</a>
+                            <button
+                                type="button"
+                                class="aurum-btn aurum-btn--danger aurum-btn--sm"
+                                data-delete-tx-url="{% url 'transactions:delete' tx.pk %}"
+                                data-delete-tx-desc="{{ tx.description }}"
+                            >
+                                Excluir
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">
+                        Nenhum lançamento encontrado para os critérios selecionados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: var(--border-subtle);">
+        <span class="aurum-page-subtitle" style="font-size: 0.82rem;">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&tx_type={{ filters.tx_type }}&status={{ filters.status }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}&q={{ filters.q }}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Anterior</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&tx_type={{ filters.tx_type }}&status={{ filters.status }}&wallet={{ filters.wallet }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}&q={{ filters.q }}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Próxima</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<dialog id="modal-delete-tx" class="aurum-modal">
+    <div class="aurum-card__header">
+        <h3 class="aurum-card__title" style="color: var(--danger-400);">Excluir Lançamento</h3>
+        <button type="button" class="aurum-btn aurum-btn--secondary aurum-btn--sm" data-modal-close>Cancelar</button>
+    </div>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">
+        Tem certeza que deseja excluir <strong id="delete-tx-name" style="color: var(--text-primary);"></strong>?
+        Os saldos das carteiras, faturas de cartão e o Livro-Razão serão recalculados automaticamente.
+    </p>
+    <form id="form-delete-tx" method="post" action="">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--full">Confirmar Exclusão</button>
+    </form>
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const dialog = document.getElementById("modal-delete-tx");
+    const form = document.getElementById("form-delete-tx");
+    const nameEl = document.getElementById("delete-tx-name");
+
+    document.querySelectorAll("[data-delete-tx-url]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            form.action = btn.dataset.deleteTxUrl;
+            nameEl.textContent = btn.dataset.deleteTxDesc;
+            dialog.showModal();
+        });
+    });
+});
+</script>
+{% endblock %}

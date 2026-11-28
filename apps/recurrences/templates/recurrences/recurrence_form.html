@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Editar Recorrência{% else %}Nova Recorrência{% endif %} — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div><h1 class="aurum-page-title">{% if is_edit %}Editar Recorrência{% else %}Nova Regra Recorrente{% endif %}</h1></div>
+    <a href="{% url 'recurrences:list' %}" class="aurum-btn aurum-btn--secondary">Voltar</a>
+</div>
+<section class="aurum-card" style="max-width: 620px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">{{ form.non_field_errors|striptags }}</div>{% endif %}
+        <div class="aurum-form-group"><label class="aurum-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>{{ form.title }}{% for e in form.title.errors %}<span class="aurum-field-error">{{ e }}</span>{% endfor %}</div>
+        <div class="aurum-grid aurum-grid--3">
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.tx_type.id_for_label }}">{{ form.tx_type.label }}</label>{{ form.tx_type }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>{{ form.amount }}{% for e in form.amount.errors %}<span class="aurum-field-error">{{ e }}</span>{% endfor %}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.frequency.id_for_label }}">{{ form.frequency.label }}</label>{{ form.frequency }}</div>
+        </div>
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}</label>{{ form.start_date }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.end_date.id_for_label }}">{{ form.end_date.label }}</label>{{ form.end_date }}</div>
+        </div>
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.wallet.id_for_label }}">{{ form.wallet.label }}</label>{{ form.wallet }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>{{ form.category }}</div>
+        </div>
+        <label class="aurum-checkbox-row" for="{{ form.auto_settle.id_for_label }}">{{ form.auto_settle }}<span>{{ form.auto_settle.label }}</span></label>
+        <div class="aurum-form-group"><label class="aurum-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}</div>
+        <button type="submit" class="aurum-btn aurum-btn--primary">Salvar Recorrência</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}{{ asset.name }} — Investimentos | AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{% if asset.ticker %}{{ asset.ticker }} · {% endif %}{{ asset.name }}</h1>
+        <p class="aurum-page-subtitle">{{ asset.get_asset_class_display }}{% if asset.institution %} · {{ asset.institution }}{% endif %}</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'investments:list' %}" class="aurum-btn aurum-btn--secondary">Carteira</a>
+        <a href="{% url 'investments:update' asset.pk %}" class="aurum-btn aurum-btn--secondary">Editar</a>
+        <form method="post" action="{% url 'investments:delete' asset.pk %}">{% csrf_token %}<button type="submit" class="aurum-btn aurum-btn--danger">Excluir</button></form>
+    </div>
+</div>
+<div class="aurum-grid aurum-grid--3" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card aurum-card--gold"><div class="aurum-page-subtitle">Posição Atual</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ asset.current_value|brl }}</div></article>
+    <article class="aurum-card"><div class="aurum-page-subtitle">Custo Aplicado</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; margin-top: 0.3rem;">{{ asset.invested_amount|brl }}</div></article>
+    <article class="aurum-card"><div class="aurum-page-subtitle">Rentabilidade</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: {% if asset.gain_loss_amount < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %}; margin-top: 0.3rem;">{{ asset.gain_loss_amount|brl }} ({{ asset.gain_loss_pct }}%)</div></article>
+</div>
+<div class="aurum-grid aurum-grid--2">
+    <section class="aurum-card">
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Registrar Operação / Cotação</h2></div>
+        <form method="post" action="{% url 'investments:operation' asset.pk %}">
+            {% csrf_token %}
+            <div class="aurum-grid aurum-grid--2">
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ op_form.op_type.id_for_label }}">{{ op_form.op_type.label }}</label>{{ op_form.op_type }}</div>
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ op_form.total_amount.id_for_label }}">{{ op_form.total_amount.label }}</label>{{ op_form.total_amount }}</div>
+            </div>
+            <div class="aurum-grid aurum-grid--3">
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ op_form.operation_date.id_for_label }}">{{ op_form.operation_date.label }}</label>{{ op_form.operation_date }}</div>
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ op_form.quantity.id_for_label }}">{{ op_form.quantity.label }}</label>{{ op_form.quantity }}</div>
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ op_form.unit_price.id_for_label }}">{{ op_form.unit_price.label }}</label>{{ op_form.unit_price }}</div>
+            </div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ op_form.wallet.id_for_label }}">{{ op_form.wallet.label }}</label>{{ op_form.wallet }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ op_form.notes.id_for_label }}">{{ op_form.notes.label }}</label>{{ op_form.notes }}</div>
+            <button type="submit" class="aurum-btn aurum-btn--primary">Confirmar Operação</button>
+        </form>
+    </section>
+    <section class="aurum-card">
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Histórico de Operações</h2></div>
+        <div class="aurum-table-wrap">
+            <table class="aurum-table">
+                <thead><tr><th>Data</th><th>Operação</th><th>Carteira</th><th class="text-right">Valor</th></tr></thead>
+                <tbody>
+                    {% for op in operations %}
+                    <tr>
+                        <td class="tabular-nums">{{ op.operation_date|date:"d/m/Y" }}</td>
+                        <td><span class="aurum-badge aurum-badge--gold">{{ op.get_op_type_display }}</span>{% if op.notes %}<div class="aurum-page-subtitle" style="font-size: 0.74rem;">{{ op.notes }}</div>{% endif %}</td>
+                        <td>{{ op.wallet.name|default:"Interno" }}</td>
+                        <td class="text-right tabular-nums sensitive-value" style="font-weight: 600;">{{ op.total_amount|brl }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Nenhuma operação registrada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}{{ goal.name }} — Metas | AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{{ goal.name }}</h1>
+        <p class="aurum-page-subtitle">{{ goal.get_purpose_display }}{% if goal.target_date %} · Prazo: {{ goal.target_date|date:"d/m/Y" }}{% endif %}</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'goals:list' %}" class="aurum-btn aurum-btn--secondary">Metas</a>
+        <a href="{% url 'goals:update' goal.pk %}" class="aurum-btn aurum-btn--secondary">Editar</a>
+        <form method="post" action="{% url 'goals:delete' goal.pk %}">{% csrf_token %}<button type="submit" class="aurum-btn aurum-btn--danger">Excluir</button></form>
+    </div>
+</div>
+<div class="aurum-grid aurum-grid--3" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card"><div class="aurum-page-subtitle">Saldo Acumulado</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--emerald-400); margin-top: 0.3rem;">{{ goal.current_amount|brl }}</div></article>
+    <article class="aurum-card aurum-card--gold"><div class="aurum-page-subtitle">Valor Alvo</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ goal.target_amount|brl }}</div></article>
+    <article class="aurum-card"><div class="aurum-page-subtitle">Falta Atingir ({{ goal.progress_pct }}%)</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; margin-top: 0.3rem;">{{ goal.remaining_amount|brl }}</div></article>
+</div>
+<div class="aurum-grid aurum-grid--2">
+    <section class="aurum-card">
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Registrar Aporte ou Resgate</h2></div>
+        <form method="post" action="{% url 'goals:movement' goal.pk %}">
+            {% csrf_token %}
+            <div class="aurum-grid aurum-grid--2">
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ movement_form.movement_type.id_for_label }}">{{ movement_form.movement_type.label }}</label>{{ movement_form.movement_type }}</div>
+                <div class="aurum-form-group"><label class="aurum-label" for="{{ movement_form.amount.id_for_label }}">{{ movement_form.amount.label }}</label>{{ movement_form.amount }}</div>
+            </div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ movement_form.movement_date.id_for_label }}">{{ movement_form.movement_date.label }}</label>{{ movement_form.movement_date }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ movement_form.wallet.id_for_label }}">{{ movement_form.wallet.label }}</label>{{ movement_form.wallet }}</div>
+            <div class="aurum-form-group"><label class="aurum-label" for="{{ movement_form.notes.id_for_label }}">{{ movement_form.notes.label }}</label>{{ movement_form.notes }}</div>
+            <button type="submit" class="aurum-btn aurum-btn--primary">Confirmar Movimentação</button>
+        </form>
+    </section>
+    <section class="aurum-card">
+        <div class="aurum-card__header"><h2 class="aurum-card__title">Histórico de Movimentações</h2></div>
+        <div class="aurum-table-wrap">
+            <table class="aurum-table">
+                <thead><tr><th>Data</th><th>Operação</th><th>Carteira</th><th class="text-right">Valor</th></tr></thead>
+                <tbody>
+                    {% for c in contributions %}
+                    <tr>
+                        <td class="tabular-nums">{{ c.movement_date|date:"d/m/Y" }}</td>
+                        <td><span class="aurum-badge {% if c.movement_type == 'DEPOSIT' %}aurum-badge--emerald{% else %}aurum-badge--gold{% endif %}">{{ c.get_movement_type_display }}</span>{% if c.notes %}<div class="aurum-page-subtitle" style="font-size: 0.74rem;">{{ c.notes }}</div>{% endif %}</td>
+                        <td>{{ c.wallet.name|default:"Interno" }}</td>
+                        <td class="text-right tabular-nums sensitive-value" style="font-weight: 600;">{{ c.amount|brl }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Nenhuma movimentação registrada ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,48 +1,161 @@
 {% extends "base.html" %}
 {% load aurum_tags %}
-
-{% block title %}Início — AURUM{% endblock %}
-
+{% block title %}Dashboard — AURUM{% endblock %}
 {% block content %}
 <div class="aurum-page-header">
     <div>
         <h1 class="aurum-page-title">Olá, {{ user.full_name }}</h1>
-        <p class="aurum-page-subtitle">Fase 1 concluída: núcleo financeiro, autenticação e privacidade LGPD ativos.</p>
+        <p class="aurum-page-subtitle">{{ aurum_today|date:"l, d \d\e F \d\e Y" }} · Competência {{ selected_month_label }}</p>
     </div>
-    <span class="aurum-badge aurum-badge--emerald">Sistema Operacional</span>
+    <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+        <a href="{% url 'reports:import_statement' %}" class="aurum-btn aurum-btn--secondary">Importar Extrato</a>
+        <a href="{% url 'credit_cards:purchase_create' %}" class="aurum-btn aurum-btn--secondary">+ Compra Cartão</a>
+        <a href="{% url 'transactions:create' %}" class="aurum-btn aurum-btn--primary">+ Nova Movimentação</a>
+    </div>
 </div>
 
-<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.5rem;">
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.35rem;">
     <article class="aurum-card aurum-card--gold">
-        <div class="aurum-page-subtitle">Patrimônio Líquido</div>
-        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; color: var(--gold-400);">
-            {{ 0|brl }}
+        <div class="aurum-page-subtitle" style="display:flex;justify-content:space-between;">
+            <span>Patrimônio Líquido</span>
+            <span class="aurum-badge aurum-badge--gold">Consolidado</span>
         </div>
-        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Aguardando cadastro de carteiras (Fase 2)</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.6rem; font-weight: 700; margin-top: 0.45rem; color: var(--gold-300);">{{ forecast_summary.net_worth|brl }}</div>
+        <div class="aurum-page-subtitle tabular-nums sensitive-value" style="font-size: 0.75rem; margin-top: 0.35rem;">Ativos {{ analytical_report.total_assets|brl }} · Passivos {{ analytical_report.total_liabilities|brl }}</div>
     </article>
-
     <article class="aurum-card">
-        <div class="aurum-page-subtitle">Receitas do Mês</div>
-        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; color: var(--emerald-400);">
-            {{ 0|brl }}
-        </div>
-        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Competência {{ selected_month|stringformat:"02d" }}/{{ selected_year }}</div>
+        <div class="aurum-page-subtitle">Saldo Total em Contas</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.45rem; color: var(--text-primary);">{{ consolidated_balance|brl }}</div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;"><a href="{% url 'wallets:list' %}" style="color: var(--gold-400);">Gerenciar {{ wallets|length }} conta(s) &rarr;</a></div>
     </article>
-
     <article class="aurum-card">
-        <div class="aurum-page-subtitle">Despesas do Mês</div>
-        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; color: var(--danger-400);">
-            {{ 0|brl }}
-        </div>
-        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Motor contábil pronto</div>
+        <div class="aurum-page-subtitle">Receitas do Período</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.45rem; color: var(--emerald-400);">+ {{ flow_totals.income|brl }}</div>
+        <div class="aurum-page-subtitle tabular-nums sensitive-value" style="font-size: 0.75rem; margin-top: 0.35rem;">Economia: {{ monthly_savings|brl }}</div>
     </article>
-
     <article class="aurum-card">
-        <div class="aurum-page-subtitle">Moeda & Ciclo</div>
-        <div class="tabular-nums" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem;">
-            {{ user.profile.currency }} · Dia {{ user.profile.month_start_day }}
-        </div>
-        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.35rem;">Configurável no perfil</div>
+        <div class="aurum-page-subtitle">Despesas do Período</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.45rem; color: var(--danger-400);">&minus; {{ flow_totals.expense|brl }}</div>
+        <div class="aurum-page-subtitle tabular-nums" style="font-size: 0.75rem; margin-top: 0.35rem;">Renda comprometida: {{ commitment_pct }}%</div>
     </article>
+</div>
+
+<div class="aurum-grid aurum-grid--2" style="margin-bottom: 1.35rem;">
+    <section class="aurum-card">
+        <div class="aurum-card__header">
+            <div>
+                <h2 class="aurum-card__title">Receitas vs. Despesas (6 Meses)</h2>
+                <p class="aurum-page-subtitle" style="font-size: 0.76rem;">Passe o cursor nas barras para detalhar o mês</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; font-size: 0.75rem;" class="aurum-page-subtitle">
+                <span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--emerald-400);"></i> Receitas</span>
+                <span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--danger-400);"></i> Despesas</span>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.65rem; align-items: end; height: 170px; padding-top: 1rem; border-bottom: 1px solid var(--border-subtle);">
+            {% for h in analytical_report.history %}
+            <div data-tip="<strong>{{ h.label }}</strong><br>Receitas: {{ h.income|brl }}<br>Despesas: {{ h.expense|brl }}<br>Saldo: {{ h.net|brl }}" style="display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:0.4rem;cursor:pointer;">
+                <div style="display:flex;align-items:flex-end;gap:4px;height:130px;width:100%;justify-content:center;">
+                    <div style="width:12px;height:{{ h.inc_pct }}%;min-height:3px;background:var(--emerald-400);border-radius:3px 3px 0 0;transition:height 350ms ease;"></div>
+                    <div style="width:12px;height:{{ h.exp_pct }}%;min-height:3px;background:var(--danger-400);border-radius:3px 3px 0 0;transition:height 350ms ease;"></div>
+                </div>
+                <span class="tabular-nums" style="font-size:0.72rem;color:var(--text-secondary);">{{ h.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="aurum-card">
+        <div class="aurum-card__header">
+            <div>
+                <h2 class="aurum-card__title">Despesas por Categoria</h2>
+                <p class="aurum-page-subtitle" style="font-size: 0.76rem;">Concentração de gastos em {{ selected_month_label }}</p>
+            </div>
+            <a href="{% url 'reports:dashboard' %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">DRE Completo</a>
+        </div>
+        {% for item in analytical_report.expense_items|slice:":5" %}
+        <div data-tip="<strong>{{ item.label }}</strong><br>{{ item.amount|brl }} ({{ item.pct }}%)" style="margin-bottom: 0.72rem; cursor: pointer;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.25rem;">
+                <span>{{ item.label }}</span>
+                <span class="tabular-nums sensitive-value"><strong>{{ item.amount|brl }}</strong> <span style="color:var(--text-secondary);">({{ item.pct }}%)</span></span>
+            </div>
+            <div style="height: 6px; background: var(--bg-input); border-radius: 999px; overflow: hidden;">
+                <div style="height: 100%; width: {{ item.pct }}%; background: {{ item.color }};"></div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="aurum-page-subtitle" style="padding: 2rem 0; text-align: center;">Nenhuma despesa liquidada nesta competência.</p>
+        {% endfor %}
+    </section>
+</div>
+
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.35rem;">
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Orçamento Utilizado</div>
+        <div class="tabular-nums" style="font-size: 1.28rem; font-weight: 700; margin-top: 0.3rem; color: {% if budget_overview.raw_overall_pct > 100 %}var(--danger-400){% else %}var(--gold-400){% endif %};">{{ budget_overview.raw_overall_pct }}%</div>
+        <div class="aurum-page-subtitle tabular-nums sensitive-value" style="font-size: 0.75rem; margin-top: 0.25rem;">{{ budget_overview.total_spent|brl }} de {{ budget_overview.total_planned|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Faturas de Cartão</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.28rem; font-weight: 700; margin-top: 0.3rem; color: var(--warning-400);">{{ open_invoices|brl }}</div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.25rem;"><a href="{% url 'credit_cards:list' %}" style="color: var(--text-secondary);">Ver faturas &rarr;</a></div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Carteira Investida</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.28rem; font-weight: 700; margin-top: 0.3rem; color: var(--emerald-400);">{{ portfolio_summary.total_current|brl }}</div>
+        <div class="aurum-page-subtitle tabular-nums" style="font-size: 0.75rem; margin-top: 0.25rem;">Rentabilidade: {{ portfolio_summary.gain_pct }}%</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Projeção de Caixa (6m)</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.28rem; font-weight: 700; margin-top: 0.3rem; color: {% if forecast_summary.ending_projected_cash < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %};">{{ forecast_summary.ending_projected_cash|brl }}</div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.25rem;"><a href="{% url 'recurrences:forecast' %}" style="color: var(--gold-400);">Simular fluxo &rarr;</a></div>
+    </article>
+</div>
+
+<div class="aurum-grid aurum-grid--3">
+    <section class="aurum-card" style="grid-column: span 2;">
+        <div class="aurum-card__header">
+            <h2 class="aurum-card__title">Movimentações Recentes</h2>
+            <a href="{% url 'transactions:list' %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Ver Extrato</a>
+        </div>
+        <div class="aurum-table-wrap">
+            <table class="aurum-table">
+                <thead><tr><th>Descrição</th><th>Categoria</th><th>Conta / Cartão</th><th>Data</th><th class="text-right">Valor</th></tr></thead>
+                <tbody>
+                    {% for tx in recent_txs %}
+                    <tr>
+                        <td><a href="{% url 'transactions:detail' tx.pk %}" style="font-weight: 600;">{{ tx.description }}</a></td>
+                        <td><span class="aurum-badge">{{ tx.category.name|default:"Geral" }}</span></td>
+                        <td style="color: var(--text-secondary);">{{ tx.wallet.name|default:tx.credit_card.name }}</td>
+                        <td class="tabular-nums" style="color: var(--text-secondary);">{{ tx.competence_date|date:"d/m/Y" }}</td>
+                        <td class="text-right tabular-nums sensitive-value" style="font-weight: 700; color: {% if tx.tx_type == 'INCOME' %}var(--emerald-400){% elif tx.tx_type == 'EXPENSE' %}var(--danger-400){% else %}var(--gold-300){% endif %};">
+                            {% if tx.tx_type == 'INCOME' %}+{% elif tx.tx_type == 'EXPENSE' %}&minus;{% endif %}{{ tx.amount|brl }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Nenhuma movimentação registrada ainda.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="aurum-card">
+        <div class="aurum-card__header">
+            <h2 class="aurum-card__title">Próximas Contas</h2>
+            <a href="{% url 'recurrences:list' %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Recorrências</a>
+        </div>
+        {% for bill in upcoming_bills %}
+        <div style="padding: 0.7rem 0; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <div>
+                <div style="font-size: 0.85rem; font-weight: 600;">{{ bill.description }}</div>
+                <div class="aurum-page-subtitle tabular-nums" style="font-size: 0.74rem;">Vence em {{ bill.due_date|date:"d/m/Y" }}</div>
+            </div>
+            <span class="tabular-nums sensitive-value" style="font-weight: 700; color: var(--warning-400);">{{ bill.amount|brl }}</span>
+        </div>
+        {% empty %}
+        <p class="aurum-page-subtitle" style="padding: 1.5rem 0; text-align: center;">Nenhuma conta pendente agendada.</p>
+        {% endfor %}
+    </section>
 </div>
 {% endblock %}

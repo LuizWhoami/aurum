@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Nova Compra no Cartão — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Lançar Compra no Cartão</h1>
+        <p class="aurum-page-subtitle">Alocação automática por data de fechamento e parcelamento com precisão de centavos.</p>
+    </div>
+    <a href="{% url 'credit_cards:list' %}" class="aurum-btn aurum-btn--secondary">Voltar</a>
+</div>
+
+<section class="aurum-card" style="max-width: 680px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.idempotency_key }}
+
+        {% if form.non_field_errors %}
+        <div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.credit_card.id_for_label }}">{{ form.credit_card.label }}</label>
+                {{ form.credit_card }}
+                {% for error in form.credit_card.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.purchase_date.id_for_label }}">{{ form.purchase_date.label }}</label>
+                {{ form.purchase_date }}
+            </div>
+        </div>
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.total_amount.id_for_label }}">{{ form.total_amount.label }}</label>
+                {{ form.total_amount }}
+                {% for error in form.total_amount.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.installments_count.id_for_label }}">{{ form.installments_count.label }}</label>
+                {{ form.installments_count }}
+                {% for error in form.installments_count.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+        </div>
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+        </div>
+
+        <button type="submit" class="aurum-btn aurum-btn--primary">Registrar Compra</button>
+    </form>
+</section>
+{% endblock %}

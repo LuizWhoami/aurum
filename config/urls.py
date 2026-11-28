@@ -10,6 +10,16 @@ urlpatterns = [
     path(admin_url, admin.site.urls),
     path("", include("apps.core.urls")),
     path("conta/", include("apps.accounts.urls")),
+    path("carteiras/", include("apps.wallets.urls")),
+    path("categorias/", include("apps.categories.urls")),
+    path("lancamentos/", include("apps.transactions.urls")),
+    path("cartoes/", include("apps.credit_cards.urls")),
+    path("orcamentos/", include("apps.budgets.urls")),
+    path("metas/", include("apps.goals.urls")),
+    path("dividas/", include("apps.debts.urls")),
+    path("investimentos/", include("apps.investments.urls")),
+    path("recorrencias/", include("apps.recurrences.urls")),
+    path("relatorios/", include("apps.reports.urls")),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+
+{% block title %}Cartões de Crédito — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Cartões de Crédito e Faturas</h1>
+        <p class="aurum-page-subtitle">Controle de limites, fechamentos, compras parceladas e quitação sem dupla contagem.</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'credit_cards:purchase_create' %}" class="aurum-btn aurum-btn--secondary">+ Lançar Compra</a>
+        <a href="{% url 'credit_cards:create' %}" class="aurum-btn aurum-btn--primary">+ Novo Cartão</a>
+    </div>
+</div>
+
+<article class="aurum-card aurum-card--gold" style="margin-bottom: 1.5rem;">
+    <div class="aurum-page-subtitle">Total de Faturas em Aberto (Todos os Cartões Ativos)</div>
+    <div class="tabular-nums sensitive-value" style="font-size: 1.85rem; font-weight: 700; margin-top: 0.35rem; color: var(--gold-400);">
+        {{ total_open_invoices|brl }}
+    </div>
+</article>
+
+{% if cards_data %}
+<div class="aurum-grid aurum-grid--2">
+    {% for item in cards_data %}
+    <article class="aurum-card" style="border-top: 4px solid {{ item.card.color }}; {% if not item.card.is_active %}opacity: 0.65;{% endif %}">
+        <div class="aurum-card__header">
+            <div>
+                <h2 class="aurum-card__title">{{ item.card }}</h2>
+                <span class="aurum-page-subtitle" style="font-size: 0.8rem;">
+                    {{ item.card.get_brand_display }} · Fecha dia {{ item.card.closing_day }} · Vence dia {{ item.card.due_day }}
+                </span>
+            </div>
+            <div style="display: flex; gap: 0.4rem;">
+                <a href="{% url 'credit_cards:purchase_create' %}?card={{ item.card.pk }}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">+ Compra</a>
+                <a href="{% url 'credit_cards:detail' item.card.pk %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">Faturas</a>
+            </div>
+        </div>
+
+        <div style="margin: 1rem 0;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.35rem;">
+                <span class="aurum-page-subtitle">Limite Utilizado: <strong class="tabular-nums sensitive-value" style="color: var(--text-primary);">{{ item.used_limit|brl }}</strong></span>
+                <span class="aurum-page-subtitle">Disponível: <strong class="tabular-nums sensitive-value" style="color: var(--emerald-400);">{{ item.available_limit|brl }}</strong></span>
+            </div>
+            <div style="height: 8px; background: var(--bg-input); border-radius: 999px; overflow: hidden;">
+                <div style="height: 100%; width: {{ item.usage_pct }}%; background: {% if item.usage_pct > 85 %}var(--danger-500){% else %}var(--emerald-500){% endif %};"></div>
+            </div>
+            <div class="aurum-page-subtitle" style="font-size: 0.74rem; margin-top: 0.3rem;">
+                Limite Total: <span class="tabular-nums sensitive-value">{{ item.card.credit_limit|brl }}</span> ({{ item.usage_pct }}% comprometido)
+            </div>
+        </div>
+
+        {% if item.current_statement %}
+        <div style="padding-top: 0.85rem; border-top: var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <div class="aurum-page-subtitle" style="font-size: 0.75rem;">Fatura {{ item.current_statement.reference_month|date:"m/Y" }} ({{ item.current_statement.get_status_display }})</div>
+                <div class="tabular-nums sensitive-value" style="font-weight: 700; color: var(--gold-400);">
+                    {{ item.current_statement.remaining_amount|brl }}
+                </div>
+            </div>
+            <span class="aurum-page-subtitle" style="font-size: 0.78rem;">Venc.: {{ item.current_statement.due_date|date:"d/m/Y" }}</span>
+        </div>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Nenhum cartão de crédito cadastrado</h2>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">Cadastre seus cartões para controlar faturas mensais e compras parceladas.</p>
+    <a href="{% url 'credit_cards:create' %}" class="aurum-btn aurum-btn--primary">Cadastrar Primeiro Cartão</a>
+</section>
+{% endif %}
+{% endblock %}

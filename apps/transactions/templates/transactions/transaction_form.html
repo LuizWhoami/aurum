@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Novo Lançamento — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Novo Lançamento Financeiro</h1>
+        <p class="aurum-page-subtitle">Operação atômica com rastreabilidade no Livro-Razão.</p>
+    </div>
+    <a href="{% url 'transactions:list' %}" class="aurum-btn aurum-btn--secondary">Voltar</a>
+</div>
+
+<section class="aurum-card" style="max-width: 720px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.idempotency_key }}
+
+        {% if form.non_field_errors %}
+        <div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">
+            {{ form.non_field_errors|striptags }}
+        </div>
+        {% endif %}
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.tx_type.id_for_label }}">{{ form.tx_type.label }}</label>
+                {{ form.tx_type }}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+                {{ form.status }}
+            </div>
+        </div>
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                {{ form.description }}
+                {% for error in form.description.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+                {{ form.amount }}
+                {% for error in form.amount.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+        </div>
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.wallet.id_for_label }}">{{ form.wallet.label }}</label>
+                {{ form.wallet }}
+                {% for error in form.wallet.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+
+            <div class="aurum-form-group" id="group-destination-wallet">
+                <label class="aurum-label" for="{{ form.destination_wallet.id_for_label }}">{{ form.destination_wallet.label }}</label>
+                {{ form.destination_wallet }}
+                {% for error in form.destination_wallet.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+        </div>
+
+        <div class="aurum-form-group" id="group-category">
+            <label class="aurum-label" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+            {{ form.category }}
+            {% for error in form.category.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.competence_date.id_for_label }}">{{ form.competence_date.label }}</label>
+                {{ form.competence_date }}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }}</label>
+                {{ form.due_date }}
+            </div>
+        </div>
+
+        <div class="aurum-form-group" id="group-settlement-date">
+            <label class="aurum-label" for="{{ form.settlement_date.id_for_label }}">{{ form.settlement_date.label }}</label>
+            {{ form.settlement_date }}
+        </div>
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+        </div>
+
+        <button type="submit" class="aurum-btn aurum-btn--primary">Registrar Lançamento</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const typeSelect = document.getElementById("id_tx_type");
+    const statusSelect = document.getElementById("id_status");
+    const destGroup = document.getElementById("group-destination-wallet");
+    const catGroup = document.getElementById("group-category");
+    const settleGroup = document.getElementById("group-settlement-date");
+
+    const syncVisibility = () => {
+        const isTransfer = typeSelect.value === "TRANSFER";
+        destGroup.style.display = isTransfer ? "flex" : "none";
+        catGroup.style.display = isTransfer ? "none" : "flex";
+        settleGroup.style.display = statusSelect.value === "SETTLED" ? "flex" : "none";
+    };
+
+    typeSelect.addEventListener("change", syncVisibility);
+    statusSelect.addEventListener("change", syncVisibility);
+    syncVisibility();
+});
+</script>
+{% endblock %}

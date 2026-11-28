@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}Recorrências — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Receitas e Despesas Recorrentes</h1>
+        <p class="aurum-page-subtitle">Automação de contas fixas, salários e assinaturas com geração idempotente.</p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'recurrences:forecast' %}" class="aurum-btn aurum-btn--secondary">Projeção de Caixa</a>
+        <form method="post" action="{% url 'recurrences:generate' %}">
+            {% csrf_token %}
+            <button type="submit" class="aurum-btn aurum-btn--secondary">Gerar Vencidas ({{ summary.due_count }})</button>
+        </form>
+        <a href="{% url 'recurrences:create' %}" class="aurum-btn aurum-btn--primary">+ Nova Recorrência</a>
+    </div>
+</div>
+
+<div class="aurum-grid aurum-grid--3" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card"><div class="aurum-page-subtitle">Receita Fixa Mensal</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--emerald-400); margin-top: 0.3rem;">{{ summary.monthly_income|brl }}</div></article>
+    <article class="aurum-card"><div class="aurum-page-subtitle">Despesa Fixa Mensal</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--danger-400); margin-top: 0.3rem;">{{ summary.monthly_expense|brl }}</div></article>
+    <article class="aurum-card aurum-card--gold"><div class="aurum-page-subtitle">Margem Recorrente Mensal</div><div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ summary.monthly_net|brl }}</div></article>
+</div>
+
+{% if summary.rules %}
+<section class="aurum-card">
+    <div class="aurum-table-wrap">
+        <table class="aurum-table">
+            <thead><tr><th>Descrição</th><th>Frequência</th><th>Carteira</th><th>Próxima Data</th><th class="text-right">Valor</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                {% for r in summary.rules %}
+                <tr>
+                    <td><strong>{{ r.title }}</strong>{% if r.category %}<div class="aurum-page-subtitle" style="font-size: 0.74rem;">{{ r.category }}</div>{% endif %}</td>
+                    <td>{{ r.get_frequency_display }}</td>
+                    <td>{{ r.wallet.name }}</td>
+                    <td class="tabular-nums">{{ r.next_due_date|date:"d/m/Y" }}</td>
+                    <td class="text-right tabular-nums sensitive-value" style="font-weight: 700; color: {% if r.tx_type == 'INCOME' %}var(--emerald-400){% else %}var(--danger-400){% endif %};">{{ r.amount|brl }}</td>
+                    <td><span class="aurum-badge {% if r.is_active %}aurum-badge--emerald{% else %}aurum-badge--gold{% endif %}">{% if r.is_active %}Ativa{% else %}Pausada{% endif %}</span></td>
+                    <td class="text-right">
+                        <div style="display: flex; gap: 0.35rem; justify-content: flex-end;">
+                            <a href="{% url 'recurrences:update' r.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+                            <form method="post" action="{% url 'recurrences:toggle' r.pk %}">{% csrf_token %}<button type="submit" class="aurum-btn aurum-btn--secondary aurum-btn--sm">{% if r.is_active %}Pausar{% else %}Ativar{% endif %}</button></form>
+                            <form method="post" action="{% url 'recurrences:delete' r.pk %}">{% csrf_token %}<button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button></form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Nenhuma regra recorrente cadastrada</h2>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">Cadastre salários, aluguéis e assinaturas para automatizar lançamentos e alimentar a projeção de caixa.</p>
+    <a href="{% url 'recurrences:create' %}" class="aurum-btn aurum-btn--primary">Criar Primeira Recorrência</a>
+</section>
+{% endif %}
+{% endblock %}

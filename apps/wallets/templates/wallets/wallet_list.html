@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+
+{% block title %}Contas e Carteiras — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Contas e Carteiras</h1>
+        <p class="aurum-page-subtitle">Saldos conciliados em tempo real pelo Livro-Razão contábil.</p>
+    </div>
+    <a href="{% url 'wallets:create' %}" class="aurum-btn aurum-btn--primary">+ Nova Conta</a>
+</div>
+
+<article class="aurum-card aurum-card--gold" style="margin-bottom: 1.5rem;">
+    <div class="aurum-page-subtitle">Saldo Consolidado (Contas Ativas no Patrimônio)</div>
+    <div class="tabular-nums sensitive-value" style="font-size: 1.85rem; font-weight: 700; margin-top: 0.35rem; color: var(--gold-400);">
+        {{ consolidated_balance|brl }}
+    </div>
+</article>
+
+{% if wallets %}
+<div class="aurum-grid aurum-grid--2">
+    {% for wallet in wallets %}
+    <article class="aurum-card" style="border-left: 4px solid {{ wallet.color }}; {% if wallet.is_archived %}opacity: 0.65;{% endif %}">
+        <div class="aurum-card__header">
+            <div>
+                <h2 class="aurum-card__title">{{ wallet.name }}</h2>
+                <span class="aurum-page-subtitle" style="font-size: 0.8rem;">
+                    {{ wallet.get_wallet_type_display }}{% if wallet.institution %} · {{ wallet.institution }}{% endif %}
+                </span>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                {% if wallet.is_archived %}
+                <span class="aurum-badge">Arquivada</span>
+                {% elif wallet.include_in_net_worth %}
+                <span class="aurum-badge aurum-badge--emerald">Ativa</span>
+                {% endif %}
+                <a href="{% url 'wallets:update' wallet.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 1rem;">
+            <div>
+                <div class="aurum-page-subtitle" style="font-size: 0.75rem;">Saldo Atual</div>
+                <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: {% if wallet.is_negative %}var(--danger-400){% else %}var(--emerald-400){% endif %};">
+                    {{ wallet.current_balance|brl }}
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="aurum-page-subtitle" style="font-size: 0.75rem;">Saldo Inicial</div>
+                <div class="tabular-nums sensitive-value" style="font-size: 0.9rem; color: var(--text-secondary);">
+                    {{ wallet.initial_balance|brl }}
+                </div>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Nenhuma carteira cadastrada</h2>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">Cadastre sua primeira conta corrente, digital ou carteira para registrar movimentações.</p>
+    <a href="{% url 'wallets:create' %}" class="aurum-btn aurum-btn--primary">Cadastrar Primeira Conta</a>
+</section>
+{% endif %}
+{% endblock %}

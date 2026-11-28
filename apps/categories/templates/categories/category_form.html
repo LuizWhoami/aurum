@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Editar Categoria{% else %}Nova Categoria{% endif %} — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{% if is_edit %}Editar Categoria{% else %}Nova Categoria ou Subcategoria{% endif %}</h1>
+    </div>
+    <a href="{% url 'categories:list' %}" class="aurum-btn aurum-btn--secondary">Voltar</a>
+</div>
+
+<section class="aurum-card" style="max-width: 580px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.flow_type.id_for_label }}">{{ form.flow_type.label }}</label>
+                {{ form.flow_type }}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.parent.id_for_label }}">{{ form.parent.label }}</label>
+                {{ form.parent }}
+                {% for error in form.parent.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+        </div>
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.color.id_for_label }}">{{ form.color.label }}</label>
+            {{ form.color }}
+        </div>
+
+        <label class="aurum-checkbox-row" for="{{ form.is_active.id_for_label }}">
+            {{ form.is_active }}
+            <span>{{ form.is_active.label }}</span>
+        </label>
+
+        <button type="submit" class="aurum-btn aurum-btn--primary">Salvar Categoria</button>
+    </form>
+</section>
+{% endblock %}

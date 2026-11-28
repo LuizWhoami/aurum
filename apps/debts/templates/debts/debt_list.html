@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}Dívidas e Empréstimos — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Dívidas e Empréstimos</h1>
+        <p class="aurum-page-subtitle">Controle de saldo devedor, amortização de principal e custo com juros.</p>
+    </div>
+    <a href="{% url 'debts:create' %}" class="aurum-btn aurum-btn--primary">+ Nova Dívida</a>
+</div>
+
+<div class="aurum-grid aurum-grid--3" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card" style="border-left: 4px solid var(--danger-500);">
+        <div class="aurum-page-subtitle">Saldo Devedor Total (Dívidas Ativas)</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; color: var(--danger-400); margin-top: 0.3rem;">{{ summary.total_balance|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Total de Juros Pagos (Histórico)</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; color: var(--warning-400); margin-top: 0.3rem;">{{ summary.total_interest_paid|brl }}</div>
+    </article>
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Contratos</div>
+        <div class="tabular-nums" style="font-size: 1.5rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ summary.active_count }} ativas · {{ summary.paid_off_count }} quitadas</div>
+    </article>
+</div>
+
+{% if summary.debts %}
+<div class="aurum-grid aurum-grid--2">
+    {% for debt in summary.debts %}
+    <article class="aurum-card">
+        <div class="aurum-card__header">
+            <div>
+                <h2 class="aurum-card__title">{{ debt.name }}</h2>
+                <span class="aurum-page-subtitle" style="font-size: 0.78rem;">{{ debt.get_debt_type_display }}{% if debt.creditor %} · {{ debt.creditor }}{% endif %} · {{ debt.interest_rate_monthly }}% a.m.</span>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                <span class="aurum-badge {% if debt.status == 'PAID_OFF' %}aurum-badge--emerald{% else %}aurum-badge--gold{% endif %}">{{ debt.get_status_display }}</span>
+                <a href="{% url 'debts:detail' debt.pk %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">Detalhes</a>
+            </div>
+        </div>
+        <div style="margin-top: 0.9rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 0.35rem;">
+                <span class="aurum-page-subtitle">Saldo Devedor: <strong class="tabular-nums sensitive-value" style="color: var(--danger-400);">{{ debt.current_balance|brl }}</strong></span>
+                <span class="aurum-page-subtitle">Original: <strong class="tabular-nums sensitive-value">{{ debt.original_amount|brl }}</strong></span>
+            </div>
+            <div style="height: 9px; background: var(--bg-input); border-radius: 999px; overflow: hidden;">
+                <div style="height: 100%; width: {{ debt.payoff_pct }}%; background: var(--emerald-500);"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 0.35rem;" class="aurum-page-subtitle">
+                <span class="tabular-nums">{{ debt.payoff_pct }}% amortizado</span>
+                {% if debt.total_installments %}<span class="tabular-nums">Parcelas: {{ debt.paid_installments }}/{{ debt.total_installments }}</span>{% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Nenhuma dívida cadastrada</h2>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">Cadastre empréstimos ou financiamentos para acompanhar a amortização real e calcular o impacto no patrimônio líquido.</p>
+    <a href="{% url 'debts:create' %}" class="aurum-btn aurum-btn--primary">Cadastrar Primeira Dívida</a>
+</section>
+{% endif %}
+{% endblock %}

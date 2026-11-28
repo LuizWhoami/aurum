@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}Metas Financeiras — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Metas Financeiras e Reservas</h1>
+        <p class="aurum-page-subtitle">Acumulação planejada com projeção de aportes mensais.</p>
+    </div>
+    <a href="{% url 'goals:create' %}" class="aurum-btn aurum-btn--primary">+ Nova Meta</a>
+</div>
+
+<div class="aurum-grid aurum-grid--3" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Total Acumulado nas Metas</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ summary.total_saved|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Objetivo Consolidado</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.5rem; font-weight: 700; margin-top: 0.3rem;">{{ summary.total_target|brl }}</div>
+        <div class="aurum-page-subtitle" style="font-size: 0.75rem; margin-top: 0.25rem;">{{ summary.overall_pct }}% concluído</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Status dos Objetivos</div>
+        <div class="tabular-nums" style="font-size: 1.5rem; font-weight: 700; color: var(--emerald-400); margin-top: 0.3rem;">{{ summary.active_count }} ativas · {{ summary.completed_count }} concluídas</div>
+    </article>
+</div>
+
+{% if summary.goals %}
+<div class="aurum-grid aurum-grid--2">
+    {% for goal in summary.goals %}
+    <article class="aurum-card" style="border-left: 4px solid {{ goal.color }};">
+        <div class="aurum-card__header">
+            <div>
+                <h2 class="aurum-card__title">{{ goal.name }}</h2>
+                <span class="aurum-page-subtitle" style="font-size: 0.78rem;">{{ goal.get_purpose_display }}{% if goal.target_date %} · Prazo: {{ goal.target_date|date:"d/m/Y" }}{% endif %}</span>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                <span class="aurum-badge {% if goal.status == 'COMPLETED' %}aurum-badge--emerald{% else %}aurum-badge--gold{% endif %}">{{ goal.get_status_display }}</span>
+                <a href="{% url 'goals:detail' goal.pk %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">Gerenciar</a>
+            </div>
+        </div>
+        <div style="margin-top: 0.9rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 0.35rem;">
+                <span class="aurum-page-subtitle">Acumulado: <strong class="tabular-nums sensitive-value" style="color: var(--emerald-400);">{{ goal.current_amount|brl }}</strong></span>
+                <span class="aurum-page-subtitle">Alvo: <strong class="tabular-nums sensitive-value">{{ goal.target_amount|brl }}</strong></span>
+            </div>
+            <div style="height: 9px; background: var(--bg-input); border-radius: 999px; overflow: hidden;">
+                <div style="height: 100%; width: {{ goal.progress_pct }}%; background: {{ goal.color }};"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-top: 0.35rem;" class="aurum-page-subtitle">
+                <span class="tabular-nums">{{ goal.progress_pct }}% atingido</span>
+                {% if goal.suggested_monthly_deposit %}<span class="tabular-nums sensitive-value">Aporte sugerido: {{ goal.suggested_monthly_deposit|brl }}/mês</span>{% endif %}
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Nenhuma meta financeira cadastrada</h2>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">Estruture sua reserva de emergência, viagens ou aquisição de patrimônio com acompanhamento visual.</p>
+    <a href="{% url 'goals:create' %}" class="aurum-btn aurum-btn--primary">Criar Primeira Meta</a>
+</section>
+{% endif %}
+{% endblock %}

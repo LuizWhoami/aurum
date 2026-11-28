@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}Investimentos — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Carteira de Investimentos</h1>
+        <p class="aurum-page-subtitle">Alocação patrimonial, marcação a mercado e histórico de proventos.</p>
+    </div>
+    <a href="{% url 'investments:create' %}" class="aurum-btn aurum-btn--primary">+ Novo Ativo</a>
+</div>
+
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Patrimônio Investido</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ summary.total_current|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Custo de Aquisição</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; margin-top: 0.3rem;">{{ summary.total_invested|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Resultado (Valorização)</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: {% if summary.total_gain < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %}; margin-top: 0.3rem;">{{ summary.total_gain|brl }} ({{ summary.gain_pct }}%)</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Proventos Acumulados</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--emerald-400); margin-top: 0.3rem;">{{ summary.total_dividends|brl }}</div>
+    </article>
+</div>
+
+{% if summary.assets %}
+<section class="aurum-card" style="margin-bottom: 1.5rem;">
+    <div class="aurum-card__header"><h2 class="aurum-card__title">Alocação por Classe</h2></div>
+    <div class="aurum-grid aurum-grid--3">
+        {% for item in summary.allocation %}
+        <div style="padding: 0.75rem; background: var(--bg-surface-elevated); border-radius: var(--radius-md);">
+            <div style="display: flex; justify-content: space-between; font-size: 0.84rem;">
+                <strong>{{ item.label }}</strong><span class="tabular-nums" style="color: var(--gold-400);">{{ item.pct }}%</span>
+            </div>
+            <div class="tabular-nums sensitive-value" style="font-size: 0.92rem; margin-top: 0.25rem; color: var(--emerald-400);">{{ item.amount|brl }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+<section class="aurum-card">
+    <div class="aurum-table-wrap">
+        <table class="aurum-table">
+            <thead><tr><th>Ativo</th><th>Classe</th><th class="text-right">Qtd.</th><th class="text-right">Aplicado</th><th class="text-right">Posição Atual</th><th class="text-right">Resultado</th><th></th></tr></thead>
+            <tbody>
+                {% for a in summary.assets %}
+                <tr>
+                    <td><strong>{% if a.ticker %}{{ a.ticker }} · {% endif %}{{ a.name }}</strong>{% if a.institution %}<div class="aurum-page-subtitle" style="font-size: 0.74rem;">{{ a.institution }}</div>{% endif %}</td>
+                    <td><span class="aurum-badge aurum-badge--gold">{{ a.get_asset_class_display }}</span></td>
+                    <td class="text-right tabular-nums">{{ a.quantity|floatformat:2 }}</td>
+                    <td class="text-right tabular-nums sensitive-value">{{ a.invested_amount|brl }}</td>
+                    <td class="text-right tabular-nums sensitive-value" style="font-weight: 700;">{{ a.current_value|brl }}</td>
+                    <td class="text-right tabular-nums sensitive-value" style="color: {% if a.gain_loss_amount < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %};">{{ a.gain_loss_amount|brl }} ({{ a.gain_loss_pct }}%)</td>
+                    <td class="text-right"><a href="{% url 'investments:detail' a.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Operar</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="aurum-card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Nenhum ativo cadastrado</h2>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">Cadastre renda fixa, ações, FIIs ou fundos para consolidar seu patrimônio líquido.</p>
+    <a href="{% url 'investments:create' %}" class="aurum-btn aurum-btn--primary">Cadastrar Primeiro Ativo</a>
+</section>
+{% endif %}
+{% endblock %}

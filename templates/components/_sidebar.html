@@ -4,51 +4,129 @@
     <div class="aurum-brand">
         <a href="{% url 'core:home' %}" class="aurum-brand__logo">
             <span class="aurum-brand__mark">AU</span>
-            <span>AURUM</span>
+            <span class="aurum-brand__text">AURUM</span>
         </a>
     </div>
-
     <nav class="aurum-nav">
         <div>
             <div class="aurum-nav__group-title">Visão Geral</div>
             <ul class="aurum-nav__list">
                 <li>
-                    <a href="{% url 'core:home' %}" class="aurum-nav__link {% active_nav '/' %}">
-                        <span>Painel Principal</span>
+                    <a href="{% url 'core:home' %}" class="aurum-nav__link {% active_nav '/' %}" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                        <span class="aurum-nav__label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'recurrences:forecast' %}" class="aurum-nav__link {% active_nav '/recorrencias/projecao/' %}" title="Fluxo de Caixa">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+                        <span class="aurum-nav__label">Fluxo de Caixa</span>
                     </a>
                 </li>
             </ul>
         </div>
-
         <div>
-            <div class="aurum-nav__group-title">Movimentação (Fase 2–3)</div>
-            <ul class="aurum-nav__list">
-                <li><span class="aurum-nav__link"><span>Contas e Carteiras</span><span class="aurum-nav__badge">Fase 2</span></span></li>
-                <li><span class="aurum-nav__link"><span>Lançamentos</span><span class="aurum-nav__badge">Fase 2</span></span></li>
-                <li><span class="aurum-nav__link"><span>Categorias</span><span class="aurum-nav__badge">Fase 2</span></span></li>
-                <li><span class="aurum-nav__link"><span>Cartões de Crédito</span><span class="aurum-nav__badge">Fase 3</span></span></li>
-            </ul>
-        </div>
-
-        <div>
-            <div class="aurum-nav__group-title">Patrimônio & Controle (Fase 4–6)</div>
-            <ul class="aurum-nav__list">
-                <li><span class="aurum-nav__link"><span>Orçamentos & Metas</span><span class="aurum-nav__badge">Fase 4</span></span></li>
-                <li><span class="aurum-nav__link"><span>Dívidas & Investimentos</span><span class="aurum-nav__badge">Fase 4–5</span></span></li>
-                <li><span class="aurum-nav__link"><span>Projeção & Relatórios</span><span class="aurum-nav__badge">Fase 5–6</span></span></li>
-                <li><span class="aurum-nav__link"><span>Importação & Auditoria</span><span class="aurum-nav__badge">Fase 6</span></span></li>
-            </ul>
-        </div>
-
-        <div>
-            <div class="aurum-nav__group-title">Sistema</div>
+            <div class="aurum-nav__group-title">Finanças</div>
             <ul class="aurum-nav__list">
                 <li>
-                    <a href="{% url 'accounts:profile' %}" class="aurum-nav__link {% active_nav '/conta/configuracoes/' %}">
-                        <span>Configurações & LGPD</span>
+                    <a href="{% url 'wallets:list' %}" class="aurum-nav__link {% active_nav '/carteiras/' %}" title="Contas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M16 12h5"/></svg>
+                        <span class="aurum-nav__label">Contas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'transactions:list' %}" class="aurum-nav__link {% active_nav '/lancamentos/' %}" title="Transações">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10l5-5 5 5"/><path d="M17 14l-5 5-5-5"/></svg>
+                        <span class="aurum-nav__label">Transações</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'credit_cards:list' %}" class="aurum-nav__link {% active_nav '/cartoes/' %}" title="Cartões e Faturas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                        <span class="aurum-nav__label">Cartões & Faturas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'categories:list' %}" class="aurum-nav__link {% active_nav '/categorias/' %}" title="Categorias">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
+                        <span class="aurum-nav__label">Categorias</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="aurum-nav__group-title">Planejamento</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'budgets:list' %}" class="aurum-nav__link {% active_nav '/orcamentos/' %}" title="Orçamentos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+                        <span class="aurum-nav__label">Orçamentos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'goals:list' %}" class="aurum-nav__link {% active_nav '/metas/' %}" title="Metas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+                        <span class="aurum-nav__label">Metas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'debts:list' %}" class="aurum-nav__link {% active_nav '/dividas/' %}" title="Dívidas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span class="aurum-nav__label">Dívidas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'investments:list' %}" class="aurum-nav__link {% active_nav '/investimentos/' %}" title="Investimentos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18"/><path d="M7 16v-5M12 16V8M17 16V4"/></svg>
+                        <span class="aurum-nav__label">Investimentos</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="aurum-nav__group-title">Inteligência</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'recurrences:list' %}" class="aurum-nav__link {% active_nav '/recorrencias/' %}" title="Recorrências">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                        <span class="aurum-nav__label">Planejamento & Fixos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'reports:dashboard' %}" class="aurum-nav__link {% active_nav '/relatorios/' %}" title="Relatórios">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                        <span class="aurum-nav__label">Relatórios & CSV/OFX</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="aurum-nav__group-title">Configurações</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'accounts:profile' %}" class="aurum-nav__link {% active_nav '/conta/configuracoes/' %}" title="Perfil e Segurança">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/></svg>
+                        <span class="aurum-nav__label">Perfil & Segurança</span>
                     </a>
                 </li>
             </ul>
         </div>
     </nav>
+    {% if user.is_authenticated %}
+    <div class="aurum-sidebar__footer">
+        <a href="{% url 'accounts:profile' %}" class="aurum-user-pill" title="{{ user.full_name }}">
+            <span class="aurum-user-avatar">{{ user.full_name|slice:":2"|upper }}</span>
+            <div class="aurum-user-meta">
+                <div class="aurum-user-name">{{ user.full_name }}</div>
+                <div class="aurum-user-email">{{ user.email }}</div>
+            </div>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="aurum-icon-btn" title="Encerrar sessão" aria-label="Sair">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </form>
+    </div>
+    {% endif %}
 </aside>

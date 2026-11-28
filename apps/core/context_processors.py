@@ -1,27 +1,34 @@
-from datetime import date
+from django.utils import timezone
 
+MONTH_LABELS = [
+    "", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+    "Jul", "Ago", "Set", "Out", "Nov", "Dez",
+]
 
 def aurum_global_context(request):
-    today = date.today()
+    today = timezone.localdate()
     try:
-        selected_year = int(request.GET.get("year") or request.session.get("aurum_year", today.year))
-        selected_month = int(request.GET.get("month") or request.session.get("aurum_month", today.month))
-        if not (1 <= selected_month <= 12):
-            selected_month = today.month
-        if not (2000 <= selected_year <= 2100):
-            selected_year = today.year
-    except (TypeError, ValueError):
-        selected_year = today.year
-        selected_month = today.month
+        year = int(request.GET.get("year") or request.session.get("aurum_year", today.year))
+        month = int(request.GET.get("month") or request.session.get("aurum_month", today.month))
+        if not (1 <= month <= 12 and 2000 <= year <= 2100):
+            raise ValueError
+    except ValueError:
+        year, month = today.year, today.month
 
     if hasattr(request, "session"):
-        request.session["aurum_year"] = selected_year
-        request.session["aurum_month"] = selected_month
+        request.session["aurum_year"] = year
+        request.session["aurum_month"] = month
+
+    prev_year, prev_month = (year - 1, 12) if month == 1 else (year, month - 1)
+    next_year, next_month = (year + 1, 1) if month == 12 else (year, month + 1)
 
     return {
-        "AURUM_APP_NAME": "AURUM",
-        "selected_year": selected_year,
-        "selected_month": selected_month,
-        "today": today,
-        "unread_notifications_count": 0,
+        "selected_year": year,
+        "selected_month": month,
+        "selected_month_label": f"{MONTH_LABELS[month]} {year}",
+        "prev_year": prev_year,
+        "prev_month": prev_month,
+        "next_year": next_year,
+        "next_month": next_month,
+        "aurum_today": today,
     }

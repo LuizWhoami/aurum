@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+{% block title %}Projeção Financeira — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Projeção Financeira & Patrimônio Líquido</h1>
+        <p class="aurum-page-subtitle">Simulação de fluxo de caixa futuro combinando lançamentos agendados e recorrências.</p>
+    </div>
+    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+        <a href="?months=3" class="aurum-btn {% if months == 3 %}aurum-btn--primary{% else %}aurum-btn--secondary{% endif %} aurum-btn--sm">3 Meses</a>
+        <a href="?months=6" class="aurum-btn {% if months == 6 %}aurum-btn--primary{% else %}aurum-btn--secondary{% endif %} aurum-btn--sm">6 Meses</a>
+        <a href="?months=12" class="aurum-btn {% if months == 12 %}aurum-btn--primary{% else %}aurum-btn--secondary{% endif %} aurum-btn--sm">12 Meses</a>
+        <a href="{% url 'recurrences:list' %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Recorrências</a>
+    </div>
+</div>
+
+<div class="aurum-grid aurum-grid--4" style="margin-bottom: 1.5rem;">
+    <article class="aurum-card aurum-card--gold">
+        <div class="aurum-page-subtitle">Patrimônio Líquido Atual</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: var(--gold-400); margin-top: 0.3rem;">{{ forecast.net_worth|brl }}</div>
+        <div class="aurum-page-subtitle" style="font-size: 0.72rem; margin-top: 0.2rem;">Ativos + Metas − Passivos</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Caixa Inicial (Hoje)</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; margin-top: 0.3rem;">{{ forecast.starting_cash|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Caixa Projetado ({{ months }}m)</div>
+        <div class="tabular-nums sensitive-value" style="font-size: 1.45rem; font-weight: 700; color: {% if forecast.ending_projected_cash < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %}; margin-top: 0.3rem;">{{ forecast.ending_projected_cash|brl }}</div>
+    </article>
+    <article class="aurum-card">
+        <div class="aurum-page-subtitle">Risco de Caixa Negativo</div>
+        <div class="tabular-nums" style="font-size: 1.45rem; font-weight: 700; color: {% if forecast.negative_months > 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %}; margin-top: 0.3rem;">{{ forecast.negative_months }} mês(es)</div>
+    </article>
+</div>
+
+<section class="aurum-card">
+    <div class="aurum-card__header"><h2 class="aurum-card__title">Fluxo de Caixa Projetado Mês a Mês</h2></div>
+    <div class="aurum-table-wrap">
+        <table class="aurum-table">
+            <thead><tr><th>Competência</th><th class="text-right">Entradas Previstas</th><th class="text-right">Saídas Previstas</th><th class="text-right">Resultado do Mês</th><th class="text-right">Saldo Projetado</th><th>Diagnóstico</th></tr></thead>
+            <tbody>
+                {% for b in forecast.buckets %}
+                <tr>
+                    <td><strong>{{ b.label }}</strong></td>
+                    <td class="text-right tabular-nums sensitive-value" style="color: var(--emerald-400);">{{ b.income|brl }}</td>
+                    <td class="text-right tabular-nums sensitive-value" style="color: var(--danger-400);">{{ b.expense|brl }}</td>
+                    <td class="text-right tabular-nums sensitive-value" style="color: {% if b.net_flow < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %};">{{ b.net_flow|brl }}</td>
+                    <td class="text-right tabular-nums sensitive-value" style="font-weight: 700; color: {% if b.is_negative %}var(--danger-400){% else %}var(--gold-400){% endif %};">{{ b.ending_balance|brl }}</td>
+                    <td>{% if b.is_negative %}<span class="aurum-badge" style="background: rgba(239,68,68,0.16); color: var(--danger-400);">Déficit de Caixa</span>{% else %}<span class="aurum-badge aurum-badge--emerald">Saudável</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

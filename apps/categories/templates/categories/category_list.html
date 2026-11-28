@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Categorias — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">Categorias e Subcategorias</h1>
+        <p class="aurum-page-subtitle">Estrutura hierárquica de receitas e despesas para orçamentos e DRE.</p>
+    </div>
+    <a href="{% url 'categories:create' %}" class="aurum-btn aurum-btn--primary">+ Nova Categoria</a>
+</div>
+
+<div class="aurum-grid aurum-grid--2">
+    <section class="aurum-card">
+        <div class="aurum-card__header">
+            <h2 class="aurum-card__title" style="color: var(--emerald-400);">Receitas</h2>
+            <span class="aurum-badge aurum-badge--emerald">{{ income_categories|length }} grupos</span>
+        </div>
+        {% for cat in income_categories %}
+        <div style="padding: 0.75rem 0; border-bottom: var(--border-subtle); {% if not cat.is_active %}opacity: 0.5;{% endif %}">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ cat.color }}; display: inline-block;"></span>
+                    <strong>{{ cat.name }}</strong>
+                </div>
+                <div style="display: flex; gap: 0.4rem;">
+                    <a href="{% url 'categories:update' cat.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+                    <form method="post" action="{% url 'categories:delete' cat.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                    </form>
+                </div>
+            </div>
+            {% if cat.subcategories.all %}
+            <div style="margin-top: 0.5rem; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                {% for sub in cat.subcategories.all %}
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-secondary);">
+                    <span>↳ {{ sub.name }}{% if not sub.is_active %} (inativa){% endif %}</span>
+                    <div style="display: flex; gap: 0.35rem;">
+                        <a href="{% url 'categories:update' sub.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="aurum-page-subtitle">Nenhuma categoria de receita.</p>
+        {% endfor %}
+    </section>
+
+    <section class="aurum-card">
+        <div class="aurum-card__header">
+            <h2 class="aurum-card__title" style="color: var(--danger-400);">Despesas</h2>
+            <span class="aurum-badge">{{ expense_categories|length }} grupos</span>
+        </div>
+        {% for cat in expense_categories %}
+        <div style="padding: 0.75rem 0; border-bottom: var(--border-subtle); {% if not cat.is_active %}opacity: 0.5;{% endif %}">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ cat.color }}; display: inline-block;"></span>
+                    <strong>{{ cat.name }}</strong>
+                </div>
+                <div style="display: flex; gap: 0.4rem;">
+                    <a href="{% url 'categories:update' cat.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+                    <form method="post" action="{% url 'categories:delete' cat.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                    </form>
+                </div>
+            </div>
+            {% if cat.subcategories.all %}
+            <div style="margin-top: 0.5rem; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                {% for sub in cat.subcategories.all %}
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-secondary);">
+                    <span>↳ {{ sub.name }}{% if not sub.is_active %} (inativa){% endif %}</span>
+                    <div style="display: flex; gap: 0.35rem;">
+                        <a href="{% url 'categories:update' sub.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="aurum-page-subtitle">Nenhuma categoria de despesa.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

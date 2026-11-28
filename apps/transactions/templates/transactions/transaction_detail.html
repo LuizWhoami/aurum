@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+
+{% block title %}Detalhes do Lançamento — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{{ tx.description }}</h1>
+        <p class="aurum-page-subtitle">ID: <span class="tabular-nums">{{ tx.id }}</span></p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'transactions:list' %}" class="aurum-btn aurum-btn--secondary">Voltar</a>
+        {% if tx.can_settle %}
+        <form method="post" action="{% url 'transactions:settle' tx.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="aurum-btn aurum-btn--primary">Efetivar Agora</button>
+        </form>
+        {% endif %}
+        {% if tx.can_reverse %}
+        <button type="button" class="aurum-btn aurum-btn--secondary" data-modal-open="modal-reverse-tx">Estornar Lançamento</button>
+        {% endif %}
+        <button type="button" class="aurum-btn aurum-btn--danger" data-modal-open="modal-delete-tx">Excluir Lançamento</button>
+    </div>
+</div>
+
+<div class="aurum-grid aurum-grid--2">
+    <section class="aurum-card">
+        <div class="aurum-card__header">
+            <h2 class="aurum-card__title">Dados da Operação</h2>
+            <span class="aurum-badge aurum-badge--emerald">{{ tx.get_status_display }}</span>
+        </div>
+        <table class="aurum-table">
+            <tbody>
+                <tr><th>Tipo</th><td>{{ tx.get_tx_type_display }}</td></tr>
+                <tr><th>Valor</th><td class="tabular-nums sensitive-value"><strong>{{ tx.amount|brl }}</strong></td></tr>
+                <tr>
+                    <th>Conta / Cartão</th>
+                    <td>
+                        {% if tx.tx_type == 'TRANSFER' %}
+                            {{ tx.wallet.name }} → {{ tx.destination_wallet.name }}
+                        {% elif tx.credit_card and tx.tx_type == 'EXPENSE' %}
+                            {{ tx.credit_card.name }} (Fatura {{ tx.statement.reference_month|date:"m/Y" }})
+                        {% else %}
+                            {{ tx.wallet.name|default:"—" }}
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr><th>Categoria</th><td>{{ tx.category|default:"—" }}</td></tr>
+                {% if tx.installment_plan %}
+                <tr><th>Parcelamento</th><td class="tabular-nums">Parcela {{ tx.installment_number }} de {{ tx.installment_plan.installments_count }} (Total: {{ tx.installment_plan.total_amount|brl }})</td></tr>
+                {% endif %}
+                <tr><th>Competência</th><td class="tabular-nums">{{ tx.competence_date|date:"d/m/Y" }}</td></tr>
+                <tr><th>Vencimento</th><td class="tabular-nums">{{ tx.due_date|date:"d/m/Y" }}</td></tr>
+                <tr><th>Liquidação</th><td class="tabular-nums">{{ tx.settlement_date|date:"d/m/Y"|default:"Aguardando efetivação" }}</td></tr>
+                {% if tx.reversed_transaction %}
+                <tr><th>Estorno de</th><td><a href="{% url 'transactions:detail' tx.reversed_transaction.pk %}" style="color: var(--gold-400);">{{ tx.reversed_transaction.description }}</a></td></tr>
+                {% endif %}
+                {% if tx.notes %}
+                <tr><th>Observações</th><td>{{ tx.notes }}</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="aurum-card aurum-card--gold">
+        <div class="aurum-card__header">
+            <h2 class="aurum-card__title">Partidas Dobradas (Livro-Razão)</h2>
+            {% if tx.ledger_entry %}
+            <span class="aurum-badge aurum-badge--gold tabular-nums">{{ tx.ledger_entry.reference_code }}</span>
+            {% endif %}
+        </div>
+
+        {% if tx.ledger_entry %}
+        <div class="aurum-table-wrap">
+            <table class="aurum-table">
+                <thead>
+                    <tr>
+                        <th>Conta Contábil</th>
+                        <th class="text-right">Débito</th>
+                        <th class="text-right">Crédito</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in tx.ledger_entry.lines.all %}
+                    <tr>
+                        <td>{{ line.ledger_account.name }}</td>
+                        <td class="text-right tabular-nums sensitive-value">{% if line.debit > 0 %}{{ line.debit|brl }}{% else %}—{% endif %}</td>
+                        <td class="text-right tabular-nums sensitive-value">{% if line.credit > 0 %}{{ line.credit|brl }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="aurum-page-subtitle">Lançamento pendente ainda não gerou partidas contábeis no Livro-Razão.</p>
+        {% endif %}
+    </section>
+</div>
+
+{% if tx.can_reverse %}
+<dialog id="modal-reverse-tx" class="aurum-modal">
+    <div class="aurum-card__header">
+        <h3 class="aurum-card__title" style="color: var(--gold-400);">Confirmar Estorno Contábil</h3>
+        <button type="button" class="aurum-btn aurum-btn--secondary aurum-btn--sm" data-modal-close>Cancelar</button>
+    </div>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">
+        O histórico original será preservado como <strong>Estornado</strong> e um lançamento espelho será registrado no Livro-Razão para recompor os saldos.
+    </p>
+    <form method="post" action="{% url 'transactions:reverse' tx.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="aurum-btn aurum-btn--primary aurum-btn--full">Confirmar Estorno</button>
+    </form>
+</dialog>
+{% endif %}
+
+<dialog id="modal-delete-tx" class="aurum-modal">
+    <div class="aurum-card__header">
+        <h3 class="aurum-card__title" style="color: var(--danger-400);">Confirmar Exclusão</h3>
+        <button type="button" class="aurum-btn aurum-btn--secondary aurum-btn--sm" data-modal-close>Cancelar</button>
+    </div>
+    <p class="aurum-page-subtitle" style="margin-bottom: 1.25rem;">
+        Esta ação remove o lançamento do Livro-Razão e recalcula automaticamente os saldos das carteiras, faturas e limites de cartão vinculados.
+    </p>
+    <form method="post" action="{% url 'transactions:delete' tx.pk %}" style="display: flex; flex-direction: column; gap: 0.6rem;">
+        {% csrf_token %}
+        <button type="submit" name="scope" value="single" class="aurum-btn aurum-btn--danger aurum-btn--full">
+            {% if tx.installment_plan %}Excluir Somente Esta Parcela ({{ tx.installment_number }}/{{ tx.installment_plan.installments_count }}){% else %}Confirmar Exclusão{% endif %}
+        </button>
+        {% if tx.installment_plan %}
+        <button type="submit" name="scope" value="all" class="aurum-btn aurum-btn--secondary aurum-btn--full">
+            Excluir Todas as {{ tx.installment_plan.installments_count }} Parcelas do Plano
+        </button>
+        {% endif %}
+    </form>
+</dialog>
+{% endblock %}

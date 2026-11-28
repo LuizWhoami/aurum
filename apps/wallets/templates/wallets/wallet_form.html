@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load aurum_tags %}
+
+{% block title %}{% if is_edit %}Editar Conta{% else %}Nova Conta{% endif %} — AURUM{% endblock %}
+
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <h1 class="aurum-page-title">{% if is_edit %}Editar {{ wallet.name }}{% else %}Nova Conta ou Carteira{% endif %}</h1>
+        <p class="aurum-page-subtitle">Cada carteira possui uma conta contábil exclusiva no Livro-Razão.</p>
+    </div>
+    <a href="{% url 'wallets:list' %}" class="aurum-btn aurum-btn--secondary">Voltar</a>
+</div>
+
+<section class="aurum-card" style="max-width: 640px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.wallet_type.id_for_label }}">{{ form.wallet_type.label }}</label>
+                {{ form.wallet_type }}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.institution.id_for_label }}">{{ form.institution.label }}</label>
+                {{ form.institution }}
+            </div>
+        </div>
+
+        {% if not is_edit %}
+        <div class="aurum-grid aurum-grid--2">
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.initial_balance.id_for_label }}">{{ form.initial_balance.label }}</label>
+                {{ form.initial_balance }}
+                {% for error in form.initial_balance.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.color.id_for_label }}">{{ form.color.label }}</label>
+                {{ form.color }}
+            </div>
+        </div>
+        {% else %}
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.color.id_for_label }}">{{ form.color.label }}</label>
+            {{ form.color }}
+        </div>
+        <label class="aurum-checkbox-row" for="{{ form.is_archived.id_for_label }}">
+            {{ form.is_archived }}
+            <span>{{ form.is_archived.label }} (oculta dos seletores ativos sem apagar histórico)</span>
+        </label>
+        {% endif %}
+
+        <label class="aurum-checkbox-row" for="{{ form.include_in_net_worth.id_for_label }}">
+            {{ form.include_in_net_worth }}
+            <span>{{ form.include_in_net_worth.label }}</span>
+        </label>
+
+        <button type="submit" class="aurum-btn aurum-btn--primary">
+            {% if is_edit %}Salvar Alterações{% else %}Criar Carteira{% endif %}
+        </button>
+    </form>
+</section>
+{% endblock %}
