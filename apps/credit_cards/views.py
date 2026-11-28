@@ -1,6 +1,5 @@
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -16,6 +15,8 @@ from .selectors import (
 )
 from .services import (
     create_credit_card,
+    delete_credit_card,
+    delete_credit_card_statement,
     pay_credit_card_statement,
     register_card_purchase,
 )
@@ -25,12 +26,14 @@ from .services import (
 def card_list_view(request):
     cards_data = get_user_cards_with_metrics(request.user)
     total_open_invoices = get_total_open_invoices(request.user)
+    confirm_delete_card_id = request.session.pop("confirm_delete_card_id", None)
     return render(
         request,
         "credit_cards/card_list.html",
         {
             "cards_data": cards_data,
             "total_open_invoices": total_open_invoices,
+            "confirm_delete_card_id": confirm_delete_card_id,
         },
     )
 
@@ -109,6 +112,8 @@ def card_detail_view(request, pk):
                 },
             )
 
+    confirm_delete_statement_id = request.session.pop("confirm_delete_statement_id", None)
+
     return render(
         request,
         "credit_cards/card_detail.html",
@@ -120,6 +125,7 @@ def card_detail_view(request, pk):
             "payment_form": payment_form,
             "used_limit": used_limit,
             "available_limit": available_limit,
+            "confirm_delete_statement_id": confirm_delete_statement_id,
         },
     )
 
@@ -185,9 +191,49 @@ def statement_pay_view(request, pk):
 @require_POST
 def card_delete_view(request, pk):
     card = get_object_or_404(CreditCard, pk=pk, user=request.user)
+    has_links = (
+        CreditCardStatement.objects.filter(credit_card=card).exists()
+        or Transaction.objects.filter(credit_card=card).exists()
+    )
+    confirmed = request.POST.get("confirm_delete") == "1"
+
+    if has_links and not confirmed:
+        request.session["confirm_delete_card_id"] = str(card.pk)
+        messages.error(
+            request,
+            f"Não é possível excluir o cartão \"{card.name}\" sem confirmação porque ele possui compras ou faturas vinculadas. Você realmente quer apagar este cartão e seus registros?",
+        )
+        return redirect("credit_cards:list")
+
     try:
-        card.delete()
+        delete_credit_card(card=card)
         messages.success(request, "Cartão de crédito excluído com sucesso.")
-    except ProtectedError:
-        messages.error(request, "Não é possível excluir um cartão que possui compras ou faturas vinculadas.")
+    except ValidationError as exc:
+        msg = exc.messages[0] if exc.messages else str(exc)
+        messages.error(request, msg)
     return redirect("credit_cards:list")
+
+
+@login_required
+@require_POST
+def statement_delete_view(request, pk):
+    statement = get_object_or_404(CreditCardStatement, pk=pk, user=request.user)
+    card_id = statement.credit_card_id
+    has_links = Transaction.objects.filter(statement=statement).exists()
+    confirmed = request.POST.get("confirm_delete") == "1"
+
+    if has_links and not confirmed:
+        request.session["confirm_delete_statement_id"] = str(statement.pk)
+        messages.error(
+            request,
+            f"Não é possível excluir a fatura {statement.reference_month.strftime('%m/%Y')} sem confirmação porque ela possui lançamentos ou pagamentos vinculados. Você realmente quer apagar esta fatura?",
+        )
+        return redirect(f"/cartoes/{card_id}/?statement={statement.pk}")
+
+    try:
+        delete_credit_card_statement(statement=statement)
+        messages.success(request, "Fatura excluída com sucesso.")
+    except ValidationError as exc:
+        msg = exc.messages[0] if exc.messages else str(exc)
+        messages.error(request, msg)
+    return redirect(f"/cartoes/{card_id}/")

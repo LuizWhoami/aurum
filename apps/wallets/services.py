@@ -5,8 +5,8 @@ from django.db.models import Q, Sum
 from apps.core.money import ZERO, quantize_money
 from apps.credit_cards.models import CreditCard
 from apps.recurrences.models import RecurringRule
-from apps.transactions.models import LedgerAccount, LedgerLine, Transaction
-from apps.transactions.services import ensure_wallet_ledger_account
+from apps.transactions.models import LedgerAccount, LedgerEntry, LedgerLine, Transaction
+from apps.transactions.services import _undo_effect_and_remove_single_tx, ensure_wallet_ledger_account
 from .models import Wallet
 
 
@@ -88,31 +88,38 @@ def _recalculate_wallet_ledger_balance(wallet: Wallet) -> Decimal:
     return balance
 
 
+def _remove_wallet_transactions(wallet: Wallet) -> None:
+    txs = list(
+        Transaction.objects.select_for_update()
+        .filter(user=wallet.user)
+        .filter(Q(wallet=wallet) | Q(destination_wallet=wallet))
+        .order_by("-created_at")
+    )
+    for tx in txs:
+        current = Transaction.objects.filter(pk=tx.pk).first()
+        if not current:
+            continue
+        if hasattr(current, "reversal_transaction"):
+            rev = Transaction.objects.select_for_update().filter(pk=current.reversal_transaction.pk).first()
+            if rev:
+                _undo_effect_and_remove_single_tx(rev)
+            current = Transaction.objects.filter(pk=tx.pk).first()
+            if not current:
+                continue
+        _undo_effect_and_remove_single_tx(current)
+
+
 @transaction.atomic
 def delete_wallet(*, wallet: Wallet, target_wallet: Wallet | None = None) -> None:
-    """Exclui uma carteira, realocando vínculos e partidas contábeis para target_wallet quando necessário."""
+    """Exclui qualquer carteira: transfere para target_wallet se existir ou remove vínculos próprios."""
     locked_wallet = Wallet.objects.select_for_update().get(pk=wallet.pk, user=wallet.user)
-
-    has_transactions = Transaction.objects.filter(
-        Q(wallet=locked_wallet) | Q(destination_wallet=locked_wallet)
-    ).exists()
-    has_recurrences = RecurringRule.objects.filter(wallet=locked_wallet).exists()
     source_ledger = LedgerAccount.objects.filter(user=locked_wallet.user, wallet=locked_wallet).first()
-    has_ledger_lines = (
-        LedgerLine.objects.filter(ledger_account=source_ledger).exists() if source_ledger else False
-    )
-
-    if (has_transactions or has_recurrences or has_ledger_lines) and target_wallet is None:
-        raise ValidationError(
-            "Selecione ou mantenha outra carteira para transferir os lançamentos e regras antes de excluir."
-        )
 
     if target_wallet is not None:
         if target_wallet.pk == locked_wallet.pk or target_wallet.user_id != locked_wallet.user_id:
             raise ValidationError("A carteira de destino deve ser outra carteira válida do mesmo usuário.")
         locked_target = Wallet.objects.select_for_update().get(pk=target_wallet.pk, user=locked_wallet.user)
 
-        # Remove transferências diretas entre origem e destino para evitar wallet == destination_wallet
         Transaction.objects.filter(
             tx_type=Transaction.TxType.TRANSFER,
         ).filter(
@@ -134,10 +141,17 @@ def delete_wallet(*, wallet: Wallet, target_wallet: Wallet | None = None) -> Non
 
         _recalculate_wallet_ledger_balance(locked_target)
     else:
+        RecurringRule.objects.filter(wallet=locked_wallet).delete()
+        _remove_wallet_transactions(locked_wallet)
         CreditCard.objects.filter(default_payment_wallet=locked_wallet).update(
             default_payment_wallet=None
         )
         if source_ledger:
+            LedgerLine.objects.filter(ledger_account=source_ledger).delete()
+            entry_ids = LedgerEntry.objects.filter(
+                user=locked_wallet.user, lines__isnull=True
+            ).values_list("id", flat=True)
+            LedgerEntry.objects.filter(id__in=list(entry_ids)).delete()
             source_ledger.delete()
 
     locked_wallet.delete()

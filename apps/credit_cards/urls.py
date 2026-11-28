@@ -11,4 +11,5 @@ urlpatterns = [
     path("<uuid:pk>/editar/", views.card_update_view, name="update"),
     path("<uuid:pk>/excluir/", views.card_delete_view, name="delete"),
     path("faturas/<uuid:pk>/pagar/", views.statement_pay_view, name="statement_pay"),
+    path("faturas/<uuid:pk>/excluir/", views.statement_delete_view, name="statement_delete"),
 ]

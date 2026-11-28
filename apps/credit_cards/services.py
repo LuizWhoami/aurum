@@ -328,3 +328,75 @@ def pay_credit_card_statement(
     locked_statement.save(update_fields=["paid_amount", "status", "updated_at"])
 
     return tx
+
+
+@transaction.atomic
+def delete_credit_card(*, card: CreditCard) -> None:
+    """Exclui um cartão de crédito e limpa faturas, parcelas, lançamentos e conta contábil vinculados."""
+    from apps.transactions.services import _undo_effect_and_remove_single_tx
+
+    locked_card = CreditCard.objects.select_for_update().get(pk=card.pk, user=card.user)
+
+    txs = list(
+        Transaction.objects.select_for_update()
+        .filter(user=locked_card.user, credit_card=locked_card)
+        .order_by("-created_at")
+    )
+    for tx in txs:
+        current = Transaction.objects.filter(pk=tx.pk).first()
+        if not current:
+            continue
+        if hasattr(current, "reversal_transaction"):
+            rev = Transaction.objects.select_for_update().filter(pk=current.reversal_transaction.pk).first()
+            if rev:
+                _undo_effect_and_remove_single_tx(rev)
+            current = Transaction.objects.filter(pk=tx.pk).first()
+            if not current:
+                continue
+        _undo_effect_and_remove_single_tx(current)
+
+    InstallmentPlan.objects.filter(user=locked_card.user, credit_card=locked_card).delete()
+    CreditCardStatement.objects.filter(user=locked_card.user, credit_card=locked_card).delete()
+
+    card_ledger = LedgerAccount.objects.filter(user=locked_card.user, credit_card=locked_card).first()
+    if card_ledger:
+        LedgerLine.objects.filter(ledger_account=card_ledger).delete()
+        empty_entry_ids = LedgerEntry.objects.filter(user=locked_card.user, lines__isnull=True).values_list(
+            "id", flat=True
+        )
+        LedgerEntry.objects.filter(id__in=list(empty_entry_ids)).delete()
+        card_ledger.delete()
+
+    locked_card.delete()
+
+
+@transaction.atomic
+def delete_credit_card_statement(*, statement: CreditCardStatement) -> None:
+    """Exclui uma fatura de cartão e reverte os lançamentos/pagamentos vinculados a ela."""
+    from apps.transactions.services import _undo_effect_and_remove_single_tx
+
+    locked_stmt = (
+        CreditCardStatement.objects.select_for_update()
+        .select_related("credit_card")
+        .get(pk=statement.pk, user=statement.user)
+    )
+
+    txs = list(
+        Transaction.objects.select_for_update()
+        .filter(user=locked_stmt.user, statement=locked_stmt)
+        .order_by("-created_at")
+    )
+    for tx in txs:
+        current = Transaction.objects.filter(pk=tx.pk).first()
+        if not current:
+            continue
+        if hasattr(current, "reversal_transaction"):
+            rev = Transaction.objects.select_for_update().filter(pk=current.reversal_transaction.pk).first()
+            if rev:
+                _undo_effect_and_remove_single_tx(rev)
+            current = Transaction.objects.filter(pk=tx.pk).first()
+            if not current:
+                continue
+        _undo_effect_and_remove_single_tx(current)
+
+    locked_stmt.delete()
