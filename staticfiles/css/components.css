@@ -1,0 +1,264 @@
+/* Cards */
+.aurum-card {
+    background-color: var(--bg-surface);
+    border: var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem;
+    box-shadow: var(--shadow-card);
+}
+
+.aurum-card--gold {
+    border: var(--border-gold);
+}
+
+.aurum-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.aurum-card__title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.aurum-grid {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.aurum-grid--2 {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.aurum-grid--4 {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+/* Botões */
+.aurum-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.58rem 1.05rem;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: all var(--transition-fast);
+}
+
+.aurum-btn--primary {
+    background-color: var(--emerald-500);
+    color: #04130d;
+    font-weight: 600;
+}
+
+.aurum-btn--primary:hover {
+    background-color: var(--emerald-600);
+    color: #ffffff;
+}
+
+.aurum-btn--secondary {
+    background-color: var(--bg-surface-elevated);
+    border: var(--border-subtle);
+    color: var(--text-primary);
+}
+
+.aurum-btn--secondary:hover {
+    border: var(--border-strong);
+}
+
+.aurum-btn--gold {
+    background-color: var(--gold-muted);
+    border: var(--border-gold);
+    color: var(--gold-400);
+}
+
+.aurum-btn--danger {
+    background-color: var(--danger-muted);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: var(--danger-400);
+}
+
+.aurum-btn--danger:hover {
+    background-color: var(--danger-500);
+    color: #ffffff;
+}
+
+.aurum-btn--sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.aurum-btn--full {
+    width: 100%;
+}
+
+/* Formulários */
+.aurum-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+}
+
+.aurum-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.aurum-input {
+    width: 100%;
+    padding: 0.62rem 0.85rem;
+    background-color: var(--bg-input);
+    border: var(--border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    transition: border-color var(--transition-fast);
+}
+
+.aurum-input:focus {
+    outline: none;
+    border-color: var(--emerald-500);
+}
+
+.aurum-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin: 0.85rem 0 1.15rem;
+}
+
+.aurum-checkbox {
+    accent-color: var(--emerald-500);
+    margin-top: 0.2rem;
+}
+
+.aurum-field-error {
+    color: var(--danger-400);
+    font-size: 0.78rem;
+}
+
+/* Alertas */
+.aurum-alerts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+}
+
+.aurum-alert {
+    padding: 0.78rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: var(--border-subtle);
+    background-color: var(--bg-surface-elevated);
+}
+
+.aurum-alert--success {
+    border-color: rgba(16, 185, 129, 0.4);
+    background-color: var(--emerald-glow);
+    color: var(--emerald-400);
+}
+
+.aurum-alert--error {
+    border-color: rgba(239, 68, 68, 0.4);
+    background-color: var(--danger-muted);
+    color: var(--danger-400);
+}
+
+.aurum-alert--warning {
+    border-color: rgba(245, 158, 11, 0.4);
+    background-color: var(--warning-muted);
+    color: var(--warning-400);
+}
+
+.aurum-alert--info {
+    border-color: rgba(56, 189, 248, 0.4);
+    background-color: var(--info-muted);
+    color: var(--info-400);
+}
+
+/* Badges e Tabelas */
+.aurum-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.aurum-badge--emerald {
+    background: var(--emerald-glow);
+    color: var(--emerald-400);
+}
+
+.aurum-badge--gold {
+    background: var(--gold-muted);
+    color: var(--gold-400);
+}
+
+.aurum-table-wrap {
+    overflow-x: auto;
+}
+
+.aurum-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.aurum-table th {
+    text-align: left;
+    padding: 0.75rem 0.9rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: var(--border-subtle);
+}
+
+.aurum-table td {
+    padding: 0.85rem 0.9rem;
+    border-bottom: var(--border-subtle);
+}
+
+.aurum-table tr:hover td {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.text-right {
+    text-align: right;
+}
+
+/* Modal nativo <dialog> */
+dialog.aurum-modal {
+    margin: auto;
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    max-width: 480px;
+    width: calc(100% - 2rem);
+    box-shadow: var(--shadow-modal);
+}
+
+dialog.aurum-modal::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+}
