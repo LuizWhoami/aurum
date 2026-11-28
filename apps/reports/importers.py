@@ -61,9 +61,9 @@ def parse_csv_rows(text: str) -> tuple[list[dict], int]:
     seen_counter: dict[tuple, int] = {}
     for row in reader:
         norm = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
-        raw_date = norm.get("data") or norm.get("date") or norm.get("data_competencia") or norm.get("dt") or ""
+        raw_date = norm.get("data") or norm.get("competencia") or norm.get("competência") or norm.get("date") or norm.get("data_competencia") or norm.get("dt") or ""
         raw_desc = norm.get("descricao") or norm.get("descrição") or norm.get("historico") or norm.get("histórico") or norm.get("memo") or norm.get("description") or norm.get("title") or ""
-        raw_val = norm.get("valor") or norm.get("amount") or norm.get("value") or ""
+        raw_val = norm.get("valor") or norm.get("valor_brl") or norm.get("amount") or norm.get("value") or ""
         raw_type = (norm.get("tipo") or norm.get("type") or "").lower()
 
         tx_date = parse_flexible_date(raw_date)

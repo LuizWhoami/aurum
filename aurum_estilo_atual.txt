@@ -1,0 +1,447 @@
+==================== static/css/aurum.css ====================
+:root {
+  --bg-canvas: #090B10;
+  --bg-secondary: #10141D;
+  --bg-surface: #171C27;
+  --bg-surface-elevated: #1D2432;
+  --bg-input: #0D1119;
+  --border-subtle: #252C3A;
+  --border-strong: #343E52;
+  --gold-300: #E5C886;
+  --gold-400: #D6B36A;
+  --gold-500: #A88A4D;
+  --gold-glow: rgba(214, 179, 106, 0.14);
+  --text-primary: #F4F5F7;
+  --text-secondary: #929BAA;
+  --text-muted: #646E80;
+  --emerald-400: #36C98F;
+  --emerald-500: #24A874;
+  --danger-400: #F16F76;
+  --danger-500: #DC4C54;
+  --warning-400: #F0B44C;
+  --warning-500: #D99726;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --sidebar-w: 256px;
+  --sidebar-w-collapsed: 72px;
+  --topbar-h: 62px;
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg-canvas); color: var(--text-primary); font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; min-height: 100vh; background: var(--bg-canvas); color: var(--text-primary); overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+.tabular-nums { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+html[data-privacy="true"] .sensitive-value { filter: blur(7px); user-select: none; transition: filter var(--transition-fast); }
+.sensitive-value { transition: filter var(--transition-fast); }
+:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+
+.aurum-shell { display: flex; min-height: 100vh; width: 100%; }
+.aurum-sidebar { position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w); background: var(--bg-secondary); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; z-index: 40; transition: width var(--transition-smooth), transform var(--transition-smooth); }
+.aurum-brand { height: var(--topbar-h); padding: 0 1.15rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); }
+.aurum-brand__logo { display: flex; align-items: center; gap: 0.7rem; font-weight: 700; letter-spacing: 0.08em; font-size: 0.96rem; color: var(--text-primary); }
+.aurum-brand__mark { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(145deg, #231E14, #141720); border: 1px solid var(--gold-500); color: var(--gold-400); display: grid; place-items: center; font-weight: 700; font-size: 0.82rem; flex-shrink: 0; }
+.aurum-nav { flex: 1; overflow-y: auto; padding: 0.85rem 0.7rem; display: flex; flex-direction: column; gap: 1.1rem; scrollbar-width: thin; scrollbar-color: var(--border-subtle) transparent; }
+.aurum-nav__group-title { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); padding: 0 0.65rem 0.35rem; white-space: nowrap; }
+.aurum-nav__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.aurum-nav__link { position: relative; display: flex; align-items: center; gap: 0.72rem; padding: 0.56rem 0.72rem; border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.87rem; font-weight: 500; transition: background var(--transition-fast), color var(--transition-fast); white-space: nowrap; }
+.aurum-nav__link svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.82; }
+.aurum-nav__link:hover { background: rgba(255, 255, 255, 0.035); color: var(--text-primary); }
+.aurum-nav__link.is-active, .aurum-nav__link.active { background: var(--gold-glow); color: var(--gold-300); font-weight: 600; }
+.aurum-nav__link.is-active::before, .aurum-nav__link.active::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gold-400); }
+.aurum-sidebar__footer { border-top: 1px solid var(--border-subtle); padding: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; background: rgba(9, 11, 16, 0.35); }
+.aurum-user-pill { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1; }
+.aurum-user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--bg-surface-elevated); border: 1px solid var(--border-strong); color: var(--gold-400); font-size: 0.78rem; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+.aurum-user-meta { min-width: 0; }
+.aurum-user-name { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aurum-user-email { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+html[data-sidebar-collapsed="true"] .aurum-sidebar { width: var(--sidebar-w-collapsed); }
+html[data-sidebar-collapsed="true"] .aurum-brand__text,
+html[data-sidebar-collapsed="true"] .aurum-nav__group-title,
+html[data-sidebar-collapsed="true"] .aurum-nav__label,
+html[data-sidebar-collapsed="true"] .aurum-user-meta { display: none; }
+html[data-sidebar-collapsed="true"] .aurum-nav__link { justify-content: center; padding: 0.65rem; }
+html[data-sidebar-collapsed="true"] .aurum-main { margin-left: var(--sidebar-w-collapsed); }
+
+.aurum-main { flex: 1; margin-left: var(--sidebar-w); min-width: 0; display: flex; flex-direction: column; transition: margin-left var(--transition-smooth); }
+.aurum-topbar { position: sticky; top: 0; z-index: 30; height: var(--topbar-h); background: rgba(9, 11, 16, 0.86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.aurum-topbar__left, .aurum-topbar__right { display: flex; align-items: center; gap: 0.65rem; }
+.aurum-icon-btn { width: 36px; height: 36px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-secondary); color: var(--text-secondary); display: inline-grid; place-items: center; cursor: pointer; transition: all var(--transition-fast); }
+.aurum-icon-btn:hover { border-color: var(--border-strong); color: var(--text-primary); background: var(--bg-surface); }
+.aurum-period-pill { display: inline-flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); overflow: hidden; }
+.aurum-period-pill a { padding: 0.36rem 0.62rem; color: var(--text-secondary); font-size: 0.8rem; transition: background var(--transition-fast), color var(--transition-fast); }
+.aurum-period-pill a:hover { background: var(--bg-surface); color: var(--gold-400); }
+.aurum-period-pill span { padding: 0.36rem 0.72rem; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); border-inline: 1px solid var(--border-subtle); }
+.aurum-content { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 1.65rem 1.75rem 3rem; animation: aurumFadeIn 220ms ease-out; }
+@keyframes aurumFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.aurum-page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.aurum-page-title { margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+.aurum-page-subtitle { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--text-secondary); }
+
+.aurum-grid { display: grid; gap: 1.1rem; }
+.aurum-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aurum-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.aurum-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.aurum-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.25rem 1.35rem; box-shadow: var(--shadow-card); transition: border-color var(--transition-fast), transform var(--transition-fast); }
+.aurum-card:hover { border-color: var(--border-strong); }
+.aurum-card--gold { background: linear-gradient(160deg, rgba(214, 179, 106, 0.08) 0%, var(--bg-surface) 58%); border-color: rgba(214, 179, 106, 0.34); }
+.aurum-card__header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; }
+.aurum-card__title { margin: 0; font-size: 0.98rem; font-weight: 600; color: var(--text-primary); }
+
+.aurum-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 38px; padding: 0.5rem 0.95rem; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; border: 1px solid transparent; cursor: pointer; transition: all var(--transition-fast); }
+.aurum-btn--sm { min-height: 30px; padding: 0.28rem 0.65rem; font-size: 0.78rem; }
+.aurum-btn--primary { background: var(--gold-400); color: #090B10; border-color: var(--gold-400); }
+.aurum-btn--primary:hover { background: var(--gold-300); transform: translateY(-1px); }
+.aurum-btn--secondary { background: var(--bg-surface-elevated); color: var(--text-primary); border-color: var(--border-subtle); }
+.aurum-btn--secondary:hover { border-color: var(--border-strong); background: #232B3C; }
+.aurum-btn--danger { background: rgba(241, 111, 118, 0.12); color: var(--danger-400); border-color: rgba(241, 111, 118, 0.28); }
+.aurum-btn--danger:hover { background: rgba(241, 111, 118, 0.2); }
+
+.aurum-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.73rem; font-weight: 600; background: var(--bg-surface-elevated); color: var(--text-secondary); }
+.aurum-badge--gold { background: rgba(214, 179, 106, 0.14); color: var(--gold-300); }
+.aurum-badge--emerald { background: rgba(54, 201, 143, 0.14); color: var(--emerald-400); }
+.aurum-badge--danger { background: rgba(241, 111, 118, 0.14); color: var(--danger-400); }
+
+.aurum-table-wrap { width: 100%; overflow-x: auto; }
+.aurum-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.aurum-table th { text-align: left; font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.aurum-table td { padding: 0.78rem 0.75rem; border-bottom: 1px solid rgba(37, 44, 58, 0.65); vertical-align: middle; }
+.aurum-table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+.text-right { text-align: right !important; }
+
+.aurum-form-group { display: flex; flex-direction: column; gap: 0.38rem; margin-bottom: 1rem; }
+.aurum-label { font-size: 0.81rem; font-weight: 500; color: var(--text-secondary); }
+.aurum-input { width: 100%; min-height: 40px; padding: 0.52rem 0.78rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-primary); font-family: inherit; font-size: 0.88rem; transition: border-color var(--transition-fast), box-shadow var(--transition-fast); }
+.aurum-input:focus { outline: none; border-color: var(--gold-400); box-shadow: 0 0 0 3px rgba(214, 179, 106, 0.15); }
+.aurum-field-error { font-size: 0.76rem; color: var(--danger-400); }
+.aurum-checkbox-row { display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; cursor: pointer; }
+
+.aurum-toast-stack { position: fixed; top: 74px; right: 1.25rem; z-index: 60; display: flex; flex-direction: column; gap: 0.55rem; max-width: 380px; }
+.aurum-alert { padding: 0.8rem 1rem; border-radius: var(--radius-md); font-size: 0.84rem; border: 1px solid var(--border-subtle); background: var(--bg-surface-elevated); box-shadow: var(--shadow-float); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.aurum-alert--success { border-color: rgba(54, 201, 143, 0.4); color: var(--emerald-400); }
+.aurum-alert--error { border-color: rgba(241, 111, 118, 0.4); color: var(--danger-400); }
+
+.aurum-chart-tooltip { position: fixed; pointer-events: none; z-index: 80; background: #0E121B; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 0.55rem 0.75rem; font-size: 0.78rem; color: var(--text-primary); box-shadow: var(--shadow-float); opacity: 0; transition: opacity 120ms ease; }
+.aurum-sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); z-index: 35; }
+.aurum-mobile-only { display: none; }
+
+@media (max-width: 1120px) {
+  .aurum-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aurum-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .aurum-sidebar { transform: translateX(-100%); width: var(--sidebar-w) !important; }
+  .aurum-sidebar.is-open { transform: translateX(0); }
+  .aurum-sidebar-backdrop.is-open { display: block; }
+  .aurum-main { margin-left: 0 !important; }
+  .aurum-desktop-only { display: none !important; }
+  .aurum-mobile-only { display: inline-grid !important; }
+  .aurum-grid--2, .aurum-grid--3, .aurum-grid--4 { grid-template-columns: 1fr; }
+  .aurum-content { padding: 1.15rem 1rem 2.5rem; }
+  .aurum-topbar { padding: 0 1rem; }
+}
+
+.aurum-auth-shell { width: 100%; max-width: 1020px; display: grid; grid-template-columns: 1.05fr 0.95fr; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-float); }
+.aurum-auth-hero { padding: 2.5rem; background: linear-gradient(165deg, rgba(214, 179, 106, 0.09) 0%, rgba(16, 20, 29, 0.96) 55%, var(--bg-canvas) 100%); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+.aurum-auth-panel { padding: 2.5rem 2.25rem; display: flex; flex-direction: column; justify-content: center; background: var(--bg-surface); }
+.aurum-auth-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); }
+.aurum-auth-features li { display: flex; align-items: center; gap: 0.6rem; }
+.aurum-auth-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-400); flex-shrink: 0; }
+.aurum-input-wrap { position: relative; display: flex; align-items: center; }
+.aurum-input-wrap .aurum-input { padding-right: 2.6rem; }
+.aurum-eye-btn { position: absolute; right: 0.55rem; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.25rem; display: grid; place-items: center; transition: color var(--transition-fast); }
+.aurum-eye-btn:hover { color: var(--gold-400); }
+@media (max-width: 860px) {
+  .aurum-auth-shell { grid-template-columns: 1fr; max-width: 460px; }
+  .aurum-auth-hero { display: none; }
+  .aurum-auth-panel { padding: 1.85rem 1.4rem; }
+}
+
+.aurum-auth-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: linear-gradient(rgba(214, 179, 106, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(214, 179, 106, 0.045) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(circle at 50% 42%, #000 25%, transparent 78%); }
+.aurum-auth-glow { position: fixed; width: 520px; height: 520px; border-radius: 50%; top: -140px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(214, 179, 106, 0.14) 0%, rgba(54, 201, 143, 0.04) 45%, transparent 72%); filter: blur(28px); pointer-events: none; z-index: 0; }
+.aurum-auth-shell { position: relative; z-index: 1; width: 100%; max-width: 1040px; display: grid; grid-template-columns: 1.08fr 0.92fr; background: rgba(13, 17, 25, 0.88); backdrop-filter: blur(18px); border: 1px solid rgba(214, 179, 106, 0.24); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset; }
+.aurum-auth-shell::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold-400), var(--emerald-400), transparent); opacity: 0.85; }
+.aurum-auth-hero { padding: 2.6rem; background: radial-gradient(circle at 15% 15%, rgba(214, 179, 106, 0.12), transparent 55%), linear-gradient(180deg, rgba(16, 20, 29, 0.72), rgba(9, 11, 16, 0.92)); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+
+.aurum-hud-tag { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid rgba(214, 179, 106, 0.32); background: rgba(214, 179, 106, 0.08); color: var(--gold-300); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.aurum-hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald-400); box-shadow: 0 0 8px var(--emerald-400); }
+.aurum-auth-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.aurum-auth-stat { padding: 0.8rem 0.9rem; border-radius: 10px; background: rgba(23, 28, 39, 0.72); border: 1px solid var(--border-subtle); }
+.aurum-auth-stat__k { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.aurum-auth-stat__v { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-top: 0.2rem; }
+.aurum-auth-panel { padding: 2.5rem 2.3rem; display: flex; flex-direction: column; justify-content: center; background: rgba(20, 25, 36, 0.82); }
+.aurum-input-wrap { position: relative; display: flex; align-items: center; }
+.aurum-input-wrap .aurum-input { padding-right: 2.6rem; }
+.aurum-eye-btn { position: absolute; right: 0.55rem; background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.25rem; display: grid; place-items: center; transition: color var(--transition-fast); }
+.aurum-eye-btn:hover { color: var(--gold-400); }
+@media (max-width: 860px) {
+  .aurum-auth-shell { grid-template-columns: 1fr; max-width: 450px; border-radius: 14px; }
+  .aurum-auth-hero { display: none; }
+  .aurum-auth-panel { padding: 1.85rem 1.4rem; }
+}
+
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: linear-gradient(rgba(214, 179, 106, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(214, 179, 106, 0.03) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(circle at 50% 25%, #000 30%, transparent 82%); }
+.aurum-main, .aurum-sidebar, .aurum-topbar { position: relative; z-index: 1; }
+.aurum-card { position: relative; border: 1px solid rgba(214, 179, 106, 0.16); background: linear-gradient(180deg, rgba(20, 25, 36, 0.92), rgba(14, 18, 27, 0.96)); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); transition: border-color 0.2s ease, transform 0.2s ease; }
+.aurum-card:hover { border-color: rgba(214, 179, 106, 0.34); }
+.aurum-tip-box { margin-top: 1rem; padding: 0.9rem 1.05rem; border-radius: 10px; border-left: 3px solid var(--gold-400); background: rgba(214, 179, 106, 0.06); font-size: 0.84rem; color: var(--text-secondary); }
+.aurum-tip-box strong { color: var(--gold-300); }
+.aurum-step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+
+
+==================== templates/base.html ====================
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AURUM — Inteligência Patrimonial{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+      if (localStorage.getItem("aurum_sidebar_collapsed") === "true") document.documentElement.setAttribute("data-sidebar-collapsed", "true");
+      if (localStorage.getItem("aurum_privacy") === "true") document.documentElement.setAttribute("data-privacy", "true");
+    </script>
+    <link rel="stylesheet" href="{% static 'css/aurum.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <div class="aurum-shell">
+        {% include "components/_sidebar.html" %}
+        <div class="aurum-main">
+            {% include "components/_topbar.html" %}
+            <main class="aurum-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+    <main style="min-height: 100vh; display: grid; place-items: center; padding: 1.5rem;">
+        {% block auth_content %}{% endblock %}
+    </main>
+    {% endif %}
+
+    {% if messages %}
+    <div class="aurum-toast-stack" role="status" aria-live="polite">
+        {% for message in messages %}
+        <div class="aurum-alert {% if 'error' in message.tags %}aurum-alert--error{% else %}aurum-alert--success{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;cursor:pointer;font-size:1rem;">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div id="aurum-tooltip" class="aurum-chart-tooltip"></div>
+    <script src="{% static 'js/aurum.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+
+==================== templates/components/_sidebar.html ====================
+{% load aurum_tags %}
+<div id="aurum-sidebar-backdrop" class="aurum-sidebar-backdrop"></div>
+<aside id="aurum-sidebar" class="aurum-sidebar" aria-label="Navegação principal">
+    <div class="aurum-brand">
+        <a href="{% url 'core:home' %}" class="aurum-brand__logo">
+            <span class="aurum-brand__mark">AU</span>
+            <span class="aurum-brand__text">AURUM</span>
+        </a>
+    </div>
+    <nav class="aurum-nav">
+        <div>
+            <div class="aurum-nav__group-title">Visão Geral</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'core:home' %}" class="aurum-nav__link {% active_nav '/' %}" title="Dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                        <span class="aurum-nav__label">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'recurrences:forecast' %}" class="aurum-nav__link {% active_nav '/recorrencias/projecao/' %}" title="Fluxo de Caixa">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+                        <span class="aurum-nav__label">Fluxo de Caixa</span>
+                    </a>
+                </li>
+                <li class="aurum-nav__item">
+                    <a href="{% url 'core:tutorial' %}" class="aurum-nav__link {% active_nav '/tutorial/' %}" title="Tutorial de Uso">
+                        <svg class="aurum-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span class="aurum-nav__label">Tutorial</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="aurum-nav__group-title">Finanças</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'wallets:list' %}" class="aurum-nav__link {% active_nav '/carteiras/' %}" title="Contas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M16 12h5"/></svg>
+                        <span class="aurum-nav__label">Contas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'transactions:list' %}" class="aurum-nav__link {% active_nav '/lancamentos/' %}" title="Transações">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 10l5-5 5 5"/><path d="M17 14l-5 5-5-5"/></svg>
+                        <span class="aurum-nav__label">Transações</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'credit_cards:list' %}" class="aurum-nav__link {% active_nav '/cartoes/' %}" title="Cartões e Faturas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                        <span class="aurum-nav__label">Cartões & Faturas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'categories:list' %}" class="aurum-nav__link {% active_nav '/categorias/' %}" title="Categorias">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
+                        <span class="aurum-nav__label">Categorias</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="aurum-nav__group-title">Planejamento</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'budgets:list' %}" class="aurum-nav__link {% active_nav '/orcamentos/' %}" title="Orçamentos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+                        <span class="aurum-nav__label">Orçamentos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'goals:list' %}" class="aurum-nav__link {% active_nav '/metas/' %}" title="Metas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+                        <span class="aurum-nav__label">Metas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'debts:list' %}" class="aurum-nav__link {% active_nav '/dividas/' %}" title="Dívidas">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span class="aurum-nav__label">Dívidas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'investments:list' %}" class="aurum-nav__link {% active_nav '/investimentos/' %}" title="Investimentos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18"/><path d="M7 16v-5M12 16V8M17 16V4"/></svg>
+                        <span class="aurum-nav__label">Investimentos</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="aurum-nav__group-title">Inteligência</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'recurrences:list' %}" class="aurum-nav__link {% active_nav '/recorrencias/' %}" title="Recorrências">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                        <span class="aurum-nav__label">Planejamento & Fixos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'reports:dashboard' %}" class="aurum-nav__link {% active_nav '/relatorios/' %}" title="Relatórios">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                        <span class="aurum-nav__label">Relatórios & CSV/OFX</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div>
+            <div class="aurum-nav__group-title">Configurações</div>
+            <ul class="aurum-nav__list">
+                <li>
+                    <a href="{% url 'accounts:profile' %}" class="aurum-nav__link {% active_nav '/conta/configuracoes/' %}" title="Perfil e Segurança">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/></svg>
+                        <span class="aurum-nav__label">Perfil & Segurança</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    {% if user.is_authenticated %}
+    <div class="aurum-sidebar__footer">
+        <a href="{% url 'accounts:profile' %}" class="aurum-user-pill" title="{{ user.full_name }}">
+            <span class="aurum-user-avatar">{{ user.full_name|slice:":2"|upper }}</span>
+            <div class="aurum-user-meta">
+                <div class="aurum-user-name">{{ user.full_name }}</div>
+                <div class="aurum-user-email">{{ user.email }}</div>
+            </div>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="aurum-icon-btn" title="Encerrar sessão" aria-label="Sair">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</aside>
+
+
+==================== templates/components/_navbar.html ====================
+<header class="aurum-navbar">
+    <div class="aurum-navbar__left">
+        <button id="aurum-mobile-toggle" type="button" class="aurum-btn aurum-btn--secondary aurum-btn--sm aurum-mobile-toggle" aria-label="Abrir menu">
+            Menu
+        </button>
+        <span class="aurum-badge aurum-badge--gold">Competência {{ selected_month|stringformat:"02d" }}/{{ selected_year }}</span>
+    </div>
+
+    <div class="aurum-navbar__right">
+        <a href="{% url 'transactions:create' %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">+ Lançamento</a>
+
+        <form method="post" action="{% url 'accounts:toggle_privacy' %}">
+            {% csrf_token %}
+            <button type="submit" class="aurum-btn aurum-btn--secondary aurum-btn--sm" title="Ocultar ou exibir valores monetários">
+                {% if user.profile.privacy_hide_values %}Mostrar Valores{% else %}Ocultar Valores{% endif %}
+            </button>
+        </form>
+
+        <a href="{% url 'accounts:profile' %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">
+            {{ user.short_name }} ({{ user.initials }})
+        </a>
+
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Sair</button>
+        </form>
+    </div>
+</header>
+
+
+==================== templates/components/_topbar.html ====================
+<header class="aurum-topbar">
+    <div class="aurum-topbar__left">
+        <button type="button" id="aurum-mobile-toggle" class="aurum-icon-btn aurum-mobile-only" aria-label="Abrir menu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <button type="button" id="aurum-sidebar-collapse" class="aurum-icon-btn aurum-desktop-only" title="Recolher/expandir menu" aria-label="Alternar barra lateral">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
+        <div class="aurum-period-pill" aria-label="Seletor de competência">
+            <a href="?year={{ prev_year }}&month={{ prev_month }}" title="Mês anterior">&lsaquo;</a>
+            <span class="tabular-nums">{{ selected_month_label }}</span>
+            <a href="?year={{ next_year }}&month={{ next_month }}" title="Próximo mês">&rsaquo;</a>
+        </div>
+    </div>
+    <div class="aurum-topbar__right">
+        <button type="button" id="aurum-privacy-toggle" class="aurum-icon-btn" title="Ocultar ou exibir valores (Alt+H)" aria-label="Ocultar valores financeiros">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <a href="{% url 'transactions:create' %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">+ Lançamento</a>
+    </div>
+</header>
+

@@ -126,7 +126,7 @@
                     <tr>
                         <td><a href="{% url 'transactions:detail' tx.pk %}" style="font-weight: 600;">{{ tx.description }}</a></td>
                         <td><span class="aurum-badge">{{ tx.category.name|default:"Geral" }}</span></td>
-                        <td style="color: var(--text-secondary);">{{ tx.wallet.name|default:tx.credit_card.name }}</td>
+                        <td style="color: var(--text-secondary);">{% if tx.wallet %}{{ tx.wallet.name }}{% elif tx.credit_card %}{{ tx.credit_card.name }}{% else %}&mdash;{% endif %}</td>
                         <td class="tabular-nums" style="color: var(--text-secondary);">{{ tx.competence_date|date:"d/m/Y" }}</td>
                         <td class="text-right tabular-nums sensitive-value" style="font-weight: 700; color: {% if tx.tx_type == 'INCOME' %}var(--emerald-400){% elif tx.tx_type == 'EXPENSE' %}var(--danger-400){% else %}var(--gold-300){% endif %};">
                             {% if tx.tx_type == 'INCOME' %}+{% elif tx.tx_type == 'EXPENSE' %}&minus;{% endif %}{{ tx.amount|brl }}

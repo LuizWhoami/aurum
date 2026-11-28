@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from decimal import Decimal
 from django.db import connection
 from django.http import JsonResponse
@@ -80,3 +81,34 @@ def error_404(request, exception=None):
 
 def error_500(request):
     return render(request, "errors/500.html", status=500)
+
+
+@login_required
+def tutorial_view(request):
+    guide_steps = [
+        {
+            "step": "01",
+            "title": "Contas & Reserva",
+            "summary": "Cadastre conta corrente e reserva de liquidez com saldo inicial e instituição.",
+            "example": "Ex.: Conta Principal Nubank (R$ 6.450,00) + Reserva CDI (R$ 18.500,00).",
+        },
+        {
+            "step": "02",
+            "title": "Categorias & Orçamentos",
+            "summary": "Separe receitas e despesas e defina tetos mensais por categoria para evitar estouros.",
+            "example": "Ex.: Teto mensal de R$ 1.600,00 em Alimentação com alerta em 80%.",
+        },
+        {
+            "step": "03",
+            "title": "Lançamentos & Cartões",
+            "summary": "Registre entradas, saídas, compras parceladas e acompanhe faturas antes do vencimento.",
+            "example": "Ex.: Salário CLT (R$ 8.500,00) na conta e compra no Cartão Obsidian (venc. dia 12).",
+        },
+        {
+            "step": "04",
+            "title": "Metas, Dívidas, Investimentos & Projeção",
+            "summary": "Acompanhe progresso de objetivos, amortização de dívidas, carteira e fluxo futuro.",
+            "example": "Ex.: Meta Reserva de Emergência (R$ 18.500 / R$ 30.000) + Projeção 30/60/90 dias.",
+        },
+    ]
+    return render(request, "core/tutorial.html", {"guide_steps": guide_steps})

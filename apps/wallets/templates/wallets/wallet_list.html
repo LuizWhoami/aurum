@@ -37,6 +37,10 @@
                 <span class="aurum-badge aurum-badge--emerald">Ativa</span>
                 {% endif %}
                 <a href="{% url 'wallets:update' wallet.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Editar</a>
+                <form method="post" action="{% url 'wallets:delete' wallet.pk %}" style="display:inline;" onsubmit="return confirm('Excluir esta conta?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                </form>
             </div>
         </div>
 

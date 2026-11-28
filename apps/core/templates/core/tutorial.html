@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Tutorial de Uso — AURUM{% endblock %}
+{% block content %}
+<div class="aurum-page-header">
+    <div>
+        <span class="aurum-badge aurum-badge--gold" style="margin-bottom: 0.4rem;">Guia Prático · Hack Brasil</span>
+        <h1 class="aurum-page-title">Como Usar o AURUM na Prática</h1>
+        <p class="aurum-page-subtitle">Passo a passo didático com exemplos reais para organizar seu caixa do zero até a projeção.</p>
+    </div>
+    <a href="{% url 'core:home' %}" class="aurum-btn aurum-btn--primary">Voltar ao Painel</a>
+</div>
+
+<div class="aurum-step-grid" style="margin-bottom: 1.5rem;">
+    {% for item in guide_steps %}
+    <div class="aurum-card">
+        <div class="aurum-badge aurum-badge--gold" style="margin-bottom: 0.65rem;">Etapa {{ item.step }}</div>
+        <h2 style="margin: 0 0 0.45rem; font-size: 1.1rem;">{{ item.title }}</h2>
+        <p style="margin: 0 0 0.75rem; font-size: 0.88rem; color: var(--text-secondary);">{{ item.summary }}</p>
+        <div class="aurum-tip-box" style="margin-top: 0;">{{ item.example }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="aurum-card" style="margin-bottom: 1.5rem;">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.6rem;">Cenário Completo de Exemplo (Simulação Real)</h2>
+    <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.8rem;">
+        Imagine um profissional com renda mensal de <strong>R$ 8.500,00</strong> + <strong>R$ 2.400,00</strong> de freelas:
+    </p>
+    <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;">
+        <li><strong>Fixos essenciais:</strong> Aluguel + condomínio (R$ 2.350,00) e saúde/academia (R$ 490,00).</li>
+        <li><strong>Variáveis controladas:</strong> Alimentação (R$ 1.120,50 dentro de um orçamento de R$ 1.600,00) e transporte (R$ 460,00).</li>
+        <li><strong>Cartão de crédito:</strong> Compras lançadas no cartão fecham na fatura e respeitam o limite disponível.</li>
+        <li><strong>Futuro &amp; patrimônio:</strong> Aportes na reserva, acompanhamento de dívidas e visualização na projeção de caixa.</li>
+    </ul>
+</div>
+
+<div class="aurum-card">
+    <h2 class="aurum-card__title" style="margin-bottom: 0.5rem;">Atalhos e Boas Práticas</h2>
+    <p style="font-size: 0.86rem; color: var(--text-secondary); margin: 0;">
+        Use <strong>Alt + H</strong> para ocultar/exibir valores sensíveis na tela durante apresentações, revise a <strong>Projeção</strong> antes de assumir novas parcelas e use o botão <strong>Excluir</strong> apenas em itens que realmente devem sair do histórico.
+    </p>
+</div>
+{% endblock %}

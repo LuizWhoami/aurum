@@ -36,6 +36,10 @@
             <div style="display: flex; gap: 0.4rem;">
                 <a href="{% url 'credit_cards:purchase_create' %}?card={{ item.card.pk }}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">+ Compra</a>
                 <a href="{% url 'credit_cards:detail' item.card.pk %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">Faturas</a>
+                <form method="post" action="{% url 'credit_cards:delete' item.card.pk %}" style="display:inline;" onsubmit="return confirm('Excluir este cartão?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                </form>
             </div>
         </div>
 

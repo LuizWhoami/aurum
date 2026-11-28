@@ -1,3 +1,5 @@
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
@@ -62,3 +64,15 @@ def wallet_update_view(request, pk):
         "wallets/wallet_form.html",
         {"form": form, "wallet": wallet, "is_edit": True},
     )
+
+
+@login_required
+@require_POST
+def wallet_delete_view(request, pk):
+    wallet = get_object_or_404(Wallet, pk=pk, user=request.user)
+    try:
+        wallet.delete()
+        messages.success(request, "Carteira excluída com sucesso.")
+    except ProtectedError:
+        messages.error(request, "Não é possível excluir uma carteira vinculada a lançamentos ou regras.")
+    return redirect("wallets:list")

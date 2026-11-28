@@ -37,6 +37,10 @@
             <div style="display: flex; gap: 0.4rem; align-items: center;">
                 <span class="aurum-badge {% if debt.status == 'PAID_OFF' %}aurum-badge--emerald{% else %}aurum-badge--gold{% endif %}">{{ debt.get_status_display }}</span>
                 <a href="{% url 'debts:detail' debt.pk %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">Detalhes</a>
+                <form method="post" action="{% url 'debts:delete' debt.pk %}" style="display:inline;" onsubmit="return confirm('Excluir esta dívida?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                </form>
             </div>
         </div>
         <div style="margin-top: 0.9rem;">

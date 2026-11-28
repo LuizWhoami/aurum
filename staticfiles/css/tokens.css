@@ -1,56 +1,77 @@
 :root {
-    /* Superfícies Dark Neo-Bank */
-    --bg-canvas: #090b0e;
-    --bg-surface: #11151c;
-    --bg-surface-elevated: #181e27;
-    --bg-input: #0d1016;
+    /* Paleta Principal & Superfícies (Fintech Obsidian + Champagne Gold) */
+    --bg-canvas: #080a0f;
+    --bg-surface: #111722;
+    --bg-surface-elevated: #151d29;
+    --bg-surface-hover: #1a2331;
+    --bg-input: #0c1017;
 
-    /* Destaque Primário — Verde Esmeralda */
-    --emerald-400: #34d399;
-    --emerald-500: #10b981;
-    --emerald-600: #059669;
-    --emerald-glow: rgba(16, 185, 129, 0.14);
+    /* Destaque Patrimonial — Dourado Contido */
+    --gold-300: #e8d09a;
+    --gold-400: #d6b36a;
+    --gold-500: #b99450;
+    --gold-muted: rgba(214, 179, 106, 0.14);
 
-    /* Acento Patrimonial — Dourado Discreto */
-    --gold-400: #d4af37;
-    --gold-500: #b89428;
-    --gold-muted: rgba(212, 175, 55, 0.16);
+    /* Verde Financeiro — Crescimento & Saldo Positivo */
+    --emerald-400: #36c98f;
+    --emerald-500: #24a874;
+    --emerald-600: #1b865c;
+    --emerald-glow: rgba(54, 201, 143, 0.14);
 
-    /* Cores Semânticas */
-    --danger-400: #f87171;
-    --danger-500: #ef4444;
-    --danger-muted: rgba(239, 68, 68, 0.14);
+    /* Semânticas — Despesas, Alertas & Informação */
+    --danger-400: #f16f76;
+    --danger-500: #e0525b;
+    --danger-muted: rgba(241, 111, 118, 0.14);
     --warning-400: #fbbf24;
     --warning-500: #f59e0b;
     --warning-muted: rgba(245, 158, 11, 0.14);
-    --info-400: #38bdf8;
-    --info-muted: rgba(56, 189, 248, 0.14);
+    --info-400: #56b6f7;
+    --info-muted: rgba(86, 182, 247, 0.14);
 
-    /* Tipografia e Hierarquia de Texto */
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    /* Hierarquia de Texto */
+    --text-primary: #f5f6f8;
+    --text-secondary: #a3adbc;
+    --text-muted: #687487;
 
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    /* Tipografia */
+    --font-sans: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Bordas, Raios e Sombras */
-    --border-subtle: 1px solid rgba(255, 255, 255, 0.07);
-    --border-strong: 1px solid rgba(255, 255, 255, 0.14);
-    --border-emerald: 1px solid rgba(16, 185, 129, 0.35);
-    --border-gold: 1px solid rgba(212, 175, 55, 0.32);
+    /* Bordas */
+    --border-hairline: 1px solid #222c3b;
+    --border-subtle: 1px solid #222c3b;
+    --border-strong: 1px solid #2b3748;
+    --border-gold: 1px solid rgba(214, 179, 106, 0.28);
+    --border-emerald: 1px solid rgba(54, 201, 143, 0.32);
+    --border-danger: 1px solid rgba(241, 111, 118, 0.34);
 
-    --radius-sm: 6px;
+    /* Raios */
+    --radius-xs: 6px;
+    --radius-sm: 8px;
     --radius-md: 10px;
     --radius-lg: 14px;
     --radius-xl: 18px;
+    --radius-pill: 9999px;
 
-    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
-    --shadow-modal: 0 24px 48px rgba(0, 0, 0, 0.72);
+    /* Espaçamento */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
 
-    /* Dimensões de Layout */
-    --sidebar-width: 260px;
-    --sidebar-collapsed: 76px;
+    /* Sombras */
+    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+    --shadow-elevated: 0 14px 34px rgba(0, 0, 0, 0.44);
+    --shadow-modal: 0 24px 54px rgba(0, 0, 0, 0.68);
+
+    /* Layout & Transições */
+    --sidebar-width: 256px;
+    --sidebar-collapsed: 74px;
     --navbar-height: 64px;
-    --transition-fast: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-smooth: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }

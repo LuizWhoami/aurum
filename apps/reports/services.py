@@ -8,6 +8,21 @@ from apps.wallets.models import Wallet
 from .importers import compute_import_hash, decode_statement_bytes, parse_csv_rows, parse_ofx_rows
 from .models import ImportBatch
 
+def _resolve_fallback_category(user, flow_type: str, user_categories: list[Category]) -> Category:
+    existing = next((c for c in user_categories if c.flow_type == flow_type), None)
+    if existing:
+        return existing
+    name = "Outras Receitas" if flow_type == Category.FlowType.INCOME else "Outras Despesas"
+    cat, _ = Category.objects.get_or_create(
+        user=user,
+        flow_type=flow_type,
+        parent=None,
+        name=name,
+        defaults={"is_active": True},
+    )
+    user_categories.append(cat)
+    return cat
+
 def _match_category(categories: list[Category], flow_type: str, description: str) -> Category | None:
     desc_low = description.lower()
     for cat in categories:
@@ -49,10 +64,18 @@ def import_statement_file(*, user, wallet: Wallet, uploaded_file, file_format: s
 
         if signed_amt > ZERO:
             tx_type = Transaction.TxType.INCOME
-            cat = _match_category(user_categories, Category.FlowType.INCOME, item["description"]) or default_income_category
+            cat = (
+                _match_category(user_categories, Category.FlowType.INCOME, item["description"])
+                or default_income_category
+                or _resolve_fallback_category(user, Category.FlowType.INCOME, user_categories)
+            )
         else:
             tx_type = Transaction.TxType.EXPENSE
-            cat = _match_category(user_categories, Category.FlowType.EXPENSE, item["description"]) or default_expense_category
+            cat = (
+                _match_category(user_categories, Category.FlowType.EXPENSE, item["description"])
+                or default_expense_category
+                or _resolve_fallback_category(user, Category.FlowType.EXPENSE, user_categories)
+            )
 
         create_transaction(
             user=user, tx_type=tx_type, status=Transaction.Status.SETTLED, amount=abs(signed_amt),

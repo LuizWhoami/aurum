@@ -56,7 +56,13 @@
                     <td class="text-right tabular-nums sensitive-value">{{ a.invested_amount|brl }}</td>
                     <td class="text-right tabular-nums sensitive-value" style="font-weight: 700;">{{ a.current_value|brl }}</td>
                     <td class="text-right tabular-nums sensitive-value" style="color: {% if a.gain_loss_amount < 0 %}var(--danger-400){% else %}var(--emerald-400){% endif %};">{{ a.gain_loss_amount|brl }} ({{ a.gain_loss_pct }}%)</td>
-                    <td class="text-right"><a href="{% url 'investments:detail' a.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Operar</a></td>
+                    <td class="text-right">
+                        <a href="{% url 'investments:detail' a.pk %}" class="aurum-btn aurum-btn--secondary aurum-btn--sm">Operar</a>
+                        <form method="post" action="{% url 'investments:delete' a.pk %}" style="display:inline;" onsubmit="return confirm('Excluir este ativo?');">
+                            {% csrf_token %}
+                            <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

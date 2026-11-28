@@ -1,3 +1,5 @@
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -177,3 +179,15 @@ def statement_pay_view(request, pk):
         messages.error(request, "Dados inválidos para pagamento da fatura.")
 
     return redirect(f"/cartoes/{statement.credit_card_id}/?statement={statement.pk}")
+
+
+@login_required
+@require_POST
+def card_delete_view(request, pk):
+    card = get_object_or_404(CreditCard, pk=pk, user=request.user)
+    try:
+        card.delete()
+        messages.success(request, "Cartão de crédito excluído com sucesso.")
+    except ProtectedError:
+        messages.error(request, "Não é possível excluir um cartão que possui compras ou faturas vinculadas.")
+    return redirect("credit_cards:list")

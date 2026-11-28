@@ -9,5 +9,6 @@ urlpatterns = [
     path("compra/", views.card_purchase_create_view, name="purchase_create"),
     path("<uuid:pk>/", views.card_detail_view, name="detail"),
     path("<uuid:pk>/editar/", views.card_update_view, name="update"),
+    path("<uuid:pk>/excluir/", views.card_delete_view, name="delete"),
     path("faturas/<uuid:pk>/pagar/", views.statement_pay_view, name="statement_pay"),
 ]

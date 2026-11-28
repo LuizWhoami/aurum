@@ -3,7 +3,7 @@
 <aside id="aurum-sidebar" class="aurum-sidebar" aria-label="Navegação principal">
     <div class="aurum-brand">
         <a href="{% url 'core:home' %}" class="aurum-brand__logo">
-            <span class="aurum-brand__mark">AU</span>
+            <span class="aurum-brand__mark">LSTECH</span>
             <span class="aurum-brand__text">AURUM</span>
         </a>
     </div>
@@ -21,6 +21,12 @@
                     <a href="{% url 'recurrences:forecast' %}" class="aurum-nav__link {% active_nav '/recorrencias/projecao/' %}" title="Fluxo de Caixa">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
                         <span class="aurum-nav__label">Fluxo de Caixa</span>
+                    </a>
+                </li>
+                <li class="aurum-nav__item">
+                    <a href="{% url 'core:tutorial' %}" class="aurum-nav__link {% active_nav '/tutorial/' %}" title="Tutorial de Uso">
+                        <svg class="aurum-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span class="aurum-nav__label">Tutorial</span>
                     </a>
                 </li>
             </ul>

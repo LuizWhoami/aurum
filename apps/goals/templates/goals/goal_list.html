@@ -38,6 +38,10 @@
             <div style="display: flex; gap: 0.4rem; align-items: center;">
                 <span class="aurum-badge {% if goal.status == 'COMPLETED' %}aurum-badge--emerald{% else %}aurum-badge--gold{% endif %}">{{ goal.get_status_display }}</span>
                 <a href="{% url 'goals:detail' goal.pk %}" class="aurum-btn aurum-btn--primary aurum-btn--sm">Gerenciar</a>
+                <form method="post" action="{% url 'goals:delete' goal.pk %}" style="display:inline;" onsubmit="return confirm('Excluir esta meta?');">
+                    {% csrf_token %}
+                    <button type="submit" class="aurum-btn aurum-btn--danger aurum-btn--sm">Excluir</button>
+                </form>
             </div>
         </div>
         <div style="margin-top: 0.9rem;">
