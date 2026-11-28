@@ -1,59 +1,91 @@
-
-/* Garantia de variáveis e proporção de ícones SVG */
 :root {
     --bg-canvas: #080a0f;
     --bg-surface: #111722;
     --bg-surface-elevated: #151d29;
     --bg-surface-hover: #1a2331;
     --bg-input: #0c1017;
+
     --gold-300: #e8d09a;
     --gold-400: #d6b36a;
     --gold-500: #b99450;
     --gold-muted: rgba(214, 179, 106, 0.14);
+
     --emerald-400: #36c98f;
     --emerald-500: #24a874;
+    --emerald-600: #1b865c;
     --emerald-glow: rgba(54, 201, 143, 0.14);
+
     --danger-400: #f16f76;
+    --danger-500: #e0525b;
     --danger-muted: rgba(241, 111, 118, 0.14);
+    --warning-400: #fbbf24;
+    --warning-500: #f59e0b;
+    --warning-muted: rgba(245, 158, 11, 0.14);
+    --info-400: #56b6f7;
+    --info-muted: rgba(86, 182, 247, 0.14);
+
     --text-primary: #f5f6f8;
     --text-secondary: #a3adbc;
     --text-muted: #687487;
+
     --font-sans: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-display: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --border-hairline: 1px solid #222c3b;
     --border-subtle: 1px solid #222c3b;
     --border-strong: 1px solid #2b3748;
+    --border-gold: 1px solid rgba(214, 179, 106, 0.28);
+    --border-emerald: 1px solid rgba(54, 201, 143, 0.32);
+    --border-danger: 1px solid rgba(241, 111, 118, 0.34);
+
+    --radius-xs: 6px;
     --radius-sm: 8px;
     --radius-md: 10px;
     --radius-lg: 14px;
     --radius-xl: 18px;
     --radius-pill: 9999px;
-    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
-    --shadow-elevated: 0 14px 34px rgba(0, 0, 0, 0.44);
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+
+    --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --shadow-elevated: 0 16px 38px rgba(0, 0, 0, 0.46);
+    --shadow-modal: 0 24px 54px rgba(0, 0, 0, 0.68);
+
+    --sidebar-width: 256px;
+    --sidebar-collapsed: 74px;
+    --navbar-height: 64px;
     --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-smooth: 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html, body {
-    background-color: #080a0f;
-    color: #f5f6f8;
-    min-height: 100vh;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-svg {
-    max-width: 100%;
-    max-height: 48px;
-    width: auto;
-    height: auto;
-    flex-shrink: 0;
+html {
+    font-size: 16px;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
 }
 
-.tabular-nums { font-variant-numeric: tabular-nums; }
-.text-right { text-align: right; }
-
+html,
 body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    line-height: 1.55;
+    line-height: 1.5;
     overflow-x: hidden;
 }
 
@@ -63,20 +95,308 @@ body::before {
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background-image:
-        linear-gradient(rgba(214, 179, 106, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(214, 179, 106, 0.025) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(circle at 55% 20%, #000 28%, transparent 80%);
+    background: radial-gradient(circle at 75% 8%, rgba(214, 179, 106, 0.055), transparent 42%),
+                radial-gradient(circle at 20% 85%, rgba(54, 201, 143, 0.04), transparent 45%);
 }
 
-.aurum-shell,
-.aurum-main,
-.aurum-sidebar,
-.aurum-topbar,
-.aurum-navbar {
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.text-right {
+    text-align: right;
+}
+
+body[data-privacy="true"] .sensitive-value,
+html[data-privacy="true"] .sensitive-value,
+body.privacy-masked .sensitive-value {
+    filter: blur(7px);
+    user-select: none;
+    transition: filter var(--transition-fast);
+}
+
+/* Shell Principal */
+.aurum-shell {
     position: relative;
     z-index: 1;
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+.aurum-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: var(--bg-surface);
+    border-right: var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 40;
+    overflow-y: auto;
+    transition: width var(--transition-smooth), transform var(--transition-smooth);
+}
+
+html[data-sidebar-collapsed="true"] .aurum-sidebar {
+    width: var(--sidebar-collapsed);
+}
+
+html[data-sidebar-collapsed="true"] .aurum-brand__text,
+html[data-sidebar-collapsed="true"] .aurum-nav__group-title,
+html[data-sidebar-collapsed="true"] .aurum-nav__label,
+html[data-sidebar-collapsed="true"] .aurum-user-meta {
+    display: none;
+}
+
+html[data-sidebar-collapsed="true"] .aurum-brand {
+    justify-content: center;
+    padding: 0.85rem 0.5rem;
+}
+
+html[data-sidebar-collapsed="true"] .aurum-nav__link {
+    justify-content: center;
+    padding: 0.65rem;
+}
+
+html[data-sidebar-collapsed="true"] .aurum-sidebar__footer {
+    flex-direction: column;
+    padding: 0.75rem 0.5rem;
+}
+
+.aurum-brand {
+    min-height: var(--navbar-height);
+    padding: 0.85rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: var(--border-subtle);
+}
+
+.aurum-brand__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text-primary);
+    min-width: 0;
+}
+
+.aurum-brand__mark {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--gold-muted);
+    border: 1px solid rgba(214, 179, 106, 0.35);
+    color: var(--gold-300);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.aurum-brand__text {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-primary);
+}
+
+.aurum-nav {
+    flex: 1;
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.aurum-nav__group-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 0 0.65rem 0.35rem;
+}
+
+.aurum-nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.aurum-nav__link {
+    display: flex;
+    align-items: center;
+    gap: 0.68rem;
+    padding: 0.56rem 0.7rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.aurum-nav__link:hover {
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+}
+
+.aurum-nav__link.is-active,
+.aurum-nav__link.active {
+    background: rgba(214, 179, 106, 0.09);
+    color: var(--gold-300);
+    border-color: rgba(214, 179, 106, 0.22);
+}
+
+.aurum-sidebar__footer {
+    padding: 0.85rem 1rem;
+    border-top: var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: rgba(12, 16, 23, 0.55);
+}
+
+.aurum-user-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    flex: 1;
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    transition: background-color var(--transition-fast);
+}
+
+.aurum-user-pill:hover {
+    background: var(--bg-surface-elevated);
+}
+
+.aurum-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-elevated);
+    border: var(--border-strong);
+    color: var(--gold-300);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.aurum-user-meta {
+    min-width: 0;
+    flex: 1;
+}
+
+.aurum-user-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.aurum-user-email {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Área Principal & Topbar */
+.aurum-main {
+    flex: 1;
+    min-width: 0;
+    margin-left: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    transition: margin-left var(--transition-smooth);
+}
+
+html[data-sidebar-collapsed="true"] .aurum-main {
+    margin-left: var(--sidebar-collapsed);
+}
+
+.aurum-topbar,
+.aurum-navbar {
+    min-height: var(--navbar-height);
+    padding: 0.75rem 1.5rem;
+    background: rgba(17, 23, 34, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+.aurum-topbar__left,
+.aurum-topbar__right,
+.aurum-navbar__left,
+.aurum-navbar__right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.aurum-period-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-elevated);
+    border: var(--border-strong);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.aurum-period-pill a {
+    color: var(--text-secondary);
+    padding: 0 0.2rem;
+    line-height: 1;
+    transition: color var(--transition-fast);
+}
+
+.aurum-period-pill a:hover {
+    color: var(--gold-400);
+}
+
+.aurum-content {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1.5rem;
 }
 
 .aurum-page-header {
@@ -85,7 +405,7 @@ body::before {
     justify-content: space-between;
     gap: var(--space-4);
     flex-wrap: wrap;
-    margin-bottom: var(--space-6);
+    margin-bottom: 1.35rem;
 }
 
 .aurum-page-title {
@@ -98,23 +418,34 @@ body::before {
 }
 
 .aurum-page-subtitle {
-    margin: var(--space-1) 0 0;
-    font-size: 0.875rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
     color: var(--text-secondary);
 }
 
-.aurum-grid { display: grid; gap: var(--space-4); }
+/* Grids e Cards */
+.aurum-grid {
+    display: grid;
+    gap: 1.15rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .aurum-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .aurum-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .aurum-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.aurum-grid > *,
+.aurum-page-header > * {
+    min-width: 0;
+}
 
 .aurum-card {
     background: var(--bg-surface);
     border: var(--border-subtle);
     border-radius: var(--radius-lg);
-    padding: var(--space-5);
+    padding: 1.2rem 1.3rem;
     box-shadow: var(--shadow-card);
-    transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .aurum-card:hover {
@@ -122,7 +453,7 @@ body::before {
 }
 
 .aurum-card--gold {
-    border-color: rgba(214, 179, 106, 0.24);
+    border-color: rgba(214, 179, 106, 0.26);
 }
 
 .aurum-card__header {
@@ -138,10 +469,10 @@ body::before {
     font-family: var(--font-display);
     font-size: 0.98rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
     color: var(--text-primary);
 }
 
+/* Botões e Ícones */
 .aurum-btn {
     display: inline-flex;
     align-items: center;
@@ -152,17 +483,15 @@ body::before {
     border-radius: var(--radius-sm);
     border: 1px solid transparent;
     font-family: var(--font-sans);
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 600;
     line-height: 1.2;
-    text-decoration: none;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.aurum-btn:active:not(:disabled) { transform: translateY(1px); }
-.aurum-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.aurum-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .aurum-btn:focus-visible,
 .aurum-input:focus-visible,
 .aurum-icon-btn:focus-visible,
@@ -195,25 +524,55 @@ body::before {
 .aurum-btn--ghost {
     background: transparent;
     color: var(--text-secondary);
-    border-color: transparent;
 }
-.aurum-btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); color: var(--text-primary); }
+.aurum-btn--ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); }
 
 .aurum-btn--danger {
     background: var(--danger-muted);
     color: var(--danger-400);
     border-color: rgba(241, 111, 118, 0.28);
 }
-.aurum-btn--danger:hover:not(:disabled) { background: rgba(241, 111, 118, 0.22); color: #ffd4d7; }
+.aurum-btn--danger:hover:not(:disabled) { background: rgba(241, 111, 118, 0.22); }
 
 .aurum-btn--sm {
-    min-height: 31px;
-    padding: 0.3rem 0.68rem;
+    min-height: 32px;
+    padding: 0.32rem 0.72rem;
     font-size: 0.78rem;
 }
 
 .aurum-btn--full { width: 100%; }
 
+.aurum-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: var(--border-strong);
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.aurum-icon-btn:hover {
+    background: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+.aurum-nav__icon,
+.aurum-icon-btn svg,
+.aurum-eye-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px;
+    max-width: 18px !important;
+    max-height: 18px !important;
+    flex-shrink: 0;
+}
+
+/* Inputs, Tabelas, Badges e Alertas */
 .aurum-label {
     display: block;
     margin-bottom: 0.35rem;
@@ -232,11 +591,13 @@ body::before {
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: 0.88rem;
-    transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.aurum-input:hover { border-color: #38465b; }
-.aurum-input:focus { outline: none; border-color: var(--gold-400); background: var(--bg-surface); }
+.aurum-input:focus {
+    outline: none;
+    border-color: var(--gold-400);
+    background: var(--bg-surface);
+}
 
 .aurum-form-group { margin-bottom: var(--space-4); }
 .aurum-field-error { margin-top: 0.3rem; font-size: 0.78rem; color: var(--danger-400); }
@@ -251,13 +612,13 @@ body::before {
 .aurum-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
 }
 
 .aurum-table th {
-    padding: 0.72rem 0.9rem;
+    padding: 0.7rem 0.9rem;
     text-align: left;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -267,10 +628,9 @@ body::before {
 }
 
 .aurum-table td {
-    padding: 0.78rem 0.9rem;
+    padding: 0.75rem 0.9rem;
     color: var(--text-primary);
     border-bottom: 1px solid rgba(34, 44, 59, 0.65);
-    vertical-align: middle;
 }
 
 .aurum-table tbody tr:last-child td { border-bottom: none; }
@@ -279,16 +639,14 @@ body::before {
 .aurum-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.55rem;
+    padding: 0.18rem 0.55rem;
     border-radius: var(--radius-pill);
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    border: 1px solid transparent;
 }
 
-.aurum-badge--gold { background: var(--gold-muted); color: var(--gold-300); border-color: rgba(214, 179, 106, 0.25); }
-.aurum-badge--emerald { background: var(--emerald-glow); color: var(--emerald-400); border-color: rgba(54, 201, 143, 0.25); }
+.aurum-badge--gold { background: var(--gold-muted); color: var(--gold-300); border: 1px solid rgba(214, 179, 106, 0.25); }
+.aurum-badge--emerald { background: var(--emerald-glow); color: var(--emerald-400); border: 1px solid rgba(54, 201, 143, 0.25); }
 
 .aurum-tip-box {
     margin-top: var(--space-4);
@@ -307,42 +665,90 @@ body::before {
     gap: var(--space-4);
 }
 
-.aurum-hud-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.74rem;
-    color: var(--text-secondary);
+.aurum-toast-stack {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 380px;
 }
 
-.aurum-hud-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--emerald-400);
+.aurum-alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    border: var(--border-strong);
+    background: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-elevated);
+}
+
+.aurum-alert--success { border-color: rgba(54, 201, 143, 0.35); }
+.aurum-alert--error { border-color: rgba(241, 111, 118, 0.4); color: var(--danger-400); }
+
+.aurum-chart-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 90;
+    display: none;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface-elevated);
+    border: var(--border-strong);
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    box-shadow: var(--shadow-elevated);
 }
 
 /* Auth */
-.aurum-auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: var(--bg-canvas); }
+.aurum-auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-4); }
 .aurum-auth-shell { width: 100%; max-width: 980px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--space-6); align-items: stretch; }
-.aurum-auth-card { background: var(--bg-surface); border: var(--border-subtle); border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--shadow-elevated); }
+.aurum-auth-card,
+.aurum-auth-hero,
+.aurum-auth-panel { background: var(--bg-surface); border: var(--border-subtle); border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--shadow-elevated); }
 .aurum-auth-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-5); }
 .aurum-auth-stat { padding: var(--space-3); border-radius: var(--radius-md); background: var(--bg-input); border: 1px solid #222c3b; }
 .aurum-auth-stat__k { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .aurum-auth-stat__v { font-size: 0.92rem; font-weight: 600; color: var(--text-primary); margin-top: 0.2rem; }
+.aurum-hud-tag { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--text-secondary); }
+.aurum-hud-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald-400); }
+
+.aurum-mobile-toggle,
+.aurum-sidebar-backdrop { display: none; }
+
+@media (max-width: 1100px) {
+    .aurum-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (max-width: 1024px) {
-    .aurum-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .aurum-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .aurum-sidebar { transform: translateX(-100%); }
+    .aurum-sidebar.is-open { transform: translateX(0); }
+    .aurum-sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        z-index: 35;
+    }
+    .aurum-main,
+    html[data-sidebar-collapsed="true"] .aurum-main { margin-left: 0; }
+    .aurum-mobile-toggle { display: inline-flex; }
     .aurum-auth-shell { grid-template-columns: 1fr; max-width: 480px; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 820px) {
     .aurum-grid--4,
     .aurum-grid--3,
     .aurum-grid--2 { grid-template-columns: 1fr; }
-    .aurum-card { padding: var(--space-4); }
-    .aurum-btn { min-height: 40px; }
+    .aurum-content { padding: 1.1rem; }
+    .aurum-card { padding: 1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -351,4 +757,31 @@ body::before {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* Correção definitiva de tamanho para todos os ícones SVG da navegação e botões */
+.aurum-sidebar svg,
+.aurum-nav svg,
+.aurum-nav__link svg,
+.aurum-topbar svg,
+.aurum-navbar svg,
+.aurum-icon-btn svg,
+.aurum-eye-btn svg,
+.aurum-nav__icon {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    max-width: 18px !important;
+    max-height: 18px !important;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.aurum-brand__mark {
+    width: auto !important;
+    min-width: 32px;
+    padding: 0 0.55rem;
+    letter-spacing: 0.08em;
+    font-size: 0.72rem;
 }

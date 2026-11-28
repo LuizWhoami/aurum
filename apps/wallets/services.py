@@ -5,6 +5,7 @@ from django.db.models import Q, Sum
 from apps.core.money import ZERO, quantize_money
 from apps.credit_cards.models import CreditCard
 from apps.recurrences.models import RecurringRule
+from apps.reports.models import ImportBatch
 from apps.transactions.models import LedgerAccount, LedgerEntry, LedgerLine, Transaction
 from apps.transactions.services import _undo_effect_and_remove_single_tx, ensure_wallet_ledger_account
 from .models import Wallet
@@ -130,6 +131,7 @@ def delete_wallet(*, wallet: Wallet, target_wallet: Wallet | None = None) -> Non
         Transaction.objects.filter(wallet=locked_wallet).update(wallet=locked_target)
         Transaction.objects.filter(destination_wallet=locked_wallet).update(destination_wallet=locked_target)
         RecurringRule.objects.filter(wallet=locked_wallet).update(wallet=locked_target)
+        ImportBatch.objects.filter(wallet=locked_wallet).update(wallet=locked_target)
         CreditCard.objects.filter(default_payment_wallet=locked_wallet).update(
             default_payment_wallet=locked_target
         )
@@ -142,6 +144,7 @@ def delete_wallet(*, wallet: Wallet, target_wallet: Wallet | None = None) -> Non
         _recalculate_wallet_ledger_balance(locked_target)
     else:
         RecurringRule.objects.filter(wallet=locked_wallet).delete()
+        ImportBatch.objects.filter(wallet=locked_wallet).delete()
         _remove_wallet_transactions(locked_wallet)
         CreditCard.objects.filter(default_payment_wallet=locked_wallet).update(
             default_payment_wallet=None
