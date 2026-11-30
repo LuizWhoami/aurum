@@ -16,16 +16,33 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const closeDrawer = () => {
+    root.removeAttribute("data-sidebar-open");
     if (sidebar) sidebar.classList.remove("is-open");
     if (backdrop) backdrop.classList.remove("is-open");
   };
+
   if (mobileBtn) {
     mobileBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("is-open");
-      backdrop.classList.toggle("is-open");
+      const opening = !sidebar?.classList.contains("is-open");
+      if (opening) {
+        root.setAttribute("data-sidebar-open", "true");
+        sidebar?.classList.add("is-open");
+        backdrop?.classList.add("is-open");
+      } else {
+        closeDrawer();
+      }
     });
   }
+
   if (backdrop) backdrop.addEventListener("click", closeDrawer);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDrawer();
+    if (e.altKey && e.key.toLowerCase() === "h") {
+      e.preventDefault();
+      togglePrivacy();
+    }
+  });
 
   const togglePrivacy = () => {
     const next = root.getAttribute("data-privacy") !== "true";
@@ -33,12 +50,6 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("aurum_privacy", String(next));
   };
   if (privacyBtn) privacyBtn.addEventListener("click", togglePrivacy);
-  document.addEventListener("keydown", (e) => {
-    if (e.altKey && e.key.toLowerCase() === "h") {
-      e.preventDefault();
-      togglePrivacy();
-    }
-  });
 
   if (tooltip) {
     document.querySelectorAll("[data-tip]").forEach((el) => {
@@ -47,8 +58,10 @@ document.addEventListener("DOMContentLoaded", () => {
         tooltip.style.opacity = "1";
       });
       el.addEventListener("mousemove", (e) => {
-        tooltip.style.left = Math.min(window.innerWidth - 220, e.clientX + 12) + "px";
-        tooltip.style.top = (e.clientY - 38) + "px";
+        const x = Math.min(window.innerWidth - 240, Math.max(12, e.clientX + 12));
+        const y = Math.min(window.innerHeight - 90, Math.max(12, e.clientY - 42));
+        tooltip.style.left = x + "px";
+        tooltip.style.top = y + "px";
       });
       el.addEventListener("mouseleave", () => {
         tooltip.style.opacity = "0";

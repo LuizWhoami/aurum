@@ -1,77 +1,73 @@
 :root {
-    /* Paleta Principal & Superfícies (Fintech Obsidian + Champagne Gold) */
-    --bg-canvas: #080a0f;
-    --bg-surface: #111722;
-    --bg-surface-elevated: #151d29;
-    --bg-surface-hover: #1a2331;
-    --bg-input: #0c1017;
+    /* Paleta AURUM 2.0 — Inteligência Patrimonial */
+    --bg-canvas: #05090B;
+    --bg-secondary: #090F12;
+    --bg-surface: #0D1519;
+    --bg-surface-elevated: #111D21;
+    --bg-surface-hover: #16252b;
+    --bg-glass: rgba(13, 21, 25, 0.82);
+    --bg-glass-elevated: rgba(17, 29, 33, 0.92);
+    --bg-input: #070d10;
 
-    /* Destaque Patrimonial — Dourado Contido */
-    --gold-300: #e8d09a;
-    --gold-400: #d6b36a;
-    --gold-500: #b99450;
-    --gold-muted: rgba(214, 179, 106, 0.14);
+    /* Identidade Predominante — Verde Esmeralda */
+    --emerald-300: #65F0C2;
+    --emerald-400: #00D6A0;
+    --emerald-500: #00A878;
+    --emerald-600: #007b58;
+    --emerald-glow: rgba(0, 214, 160, 0.14);
+    --emerald-glow-strong: rgba(0, 214, 160, 0.24);
 
-    /* Verde Financeiro — Crescimento & Saldo Positivo */
-    --emerald-400: #36c98f;
-    --emerald-500: #24a874;
-    --emerald-600: #1b865c;
-    --emerald-glow: rgba(54, 201, 143, 0.14);
+    /* Destaque Pontual — Dourado */
+    --gold-300: #e6c684;
+    --gold-400: #D6AD62;
+    --gold-500: #b68e44;
+    --gold-muted: rgba(214, 173, 98, 0.14);
 
-    /* Semânticas — Despesas, Alertas & Informação */
-    --danger-400: #f16f76;
-    --danger-500: #e0525b;
-    --danger-muted: rgba(241, 111, 118, 0.14);
+    /* Semânticas */
+    --danger-400: #FF5268;
+    --danger-500: #e03a50;
+    --danger-muted: rgba(255, 82, 104, 0.14);
     --warning-400: #fbbf24;
     --warning-500: #f59e0b;
-    --warning-muted: rgba(245, 158, 11, 0.14);
-    --info-400: #56b6f7;
-    --info-muted: rgba(86, 182, 247, 0.14);
-
-    /* Hierarquia de Texto */
-    --text-primary: #f5f6f8;
-    --text-secondary: #a3adbc;
-    --text-muted: #687487;
+    --warning-muted: rgba(251, 191, 36, 0.14);
+    --info-400: #36BFFA;
+    --info-muted: rgba(54, 191, 250, 0.14);
 
     /* Tipografia */
-    --font-sans: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-display: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --text-primary: #F4F7F6;
+    --text-secondary: #93A29F;
+    --text-muted: #5f706d;
+
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Bordas */
-    --border-hairline: 1px solid #222c3b;
-    --border-subtle: 1px solid #222c3b;
-    --border-strong: 1px solid #2b3748;
-    --border-gold: 1px solid rgba(214, 179, 106, 0.28);
-    --border-emerald: 1px solid rgba(54, 201, 143, 0.32);
-    --border-danger: 1px solid rgba(241, 111, 118, 0.34);
+    --border-hairline: 1px solid rgba(255, 255, 255, 0.08);
+    --border-subtle: 1px solid rgba(255, 255, 255, 0.08);
+    --border-strong: 1px solid rgba(255, 255, 255, 0.14);
+    --border-emerald: 1px solid rgba(0, 214, 160, 0.30);
+    --border-gold: 1px solid rgba(214, 173, 98, 0.30);
+    --border-danger: 1px solid rgba(255, 82, 104, 0.34);
 
     /* Raios */
     --radius-xs: 6px;
     --radius-sm: 8px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --radius-xl: 18px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
     --radius-pill: 9999px;
 
-    /* Espaçamento */
-    --space-1: 0.25rem;
-    --space-2: 0.5rem;
-    --space-3: 0.75rem;
-    --space-4: 1rem;
-    --space-5: 1.25rem;
-    --space-6: 1.5rem;
-    --space-8: 2rem;
-
     /* Sombras */
-    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
-    --shadow-elevated: 0 14px 34px rgba(0, 0, 0, 0.44);
-    --shadow-modal: 0 24px 54px rgba(0, 0, 0, 0.68);
+    --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.46);
+    --shadow-elevated: 0 18px 42px rgba(0, 0, 0, 0.6);
+    --shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.78);
+    --shadow-emerald: 0 8px 24px rgba(0, 214, 160, 0.18);
 
-    /* Layout & Transições */
-    --sidebar-width: 256px;
-    --sidebar-collapsed: 74px;
+    /* Layout & Movimento */
+    --sidebar-width: 268px;
+    --sidebar-collapsed: 78px;
     --navbar-height: 64px;
     --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
-    --transition-smooth: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-smooth: 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }

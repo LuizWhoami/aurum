@@ -1,99 +1,172 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Acesso — AURUM{% endblock %}
 {% block auth_content %}
-<div class="aurum-auth-bg" aria-hidden="true"></div>
-<div class="aurum-auth-glow" aria-hidden="true"></div>
+<div class="aurum-auth-wrapper">
+    <header class="aurum-auth-topbar">
+        <a href="{% url 'accounts:login' %}" class="aurum-brand__logo">
+            <img src="{% static 'img/aurum-logo.jfif' %}" alt="Logo AURUM" class="aurum-brand__img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+            <span class="aurum-brand__mark" style="display:none;">A</span>
+            <span class="aurum-brand__text">AURUM</span>
+        </a>
+        <nav class="aurum-auth-nav" aria-label="Navegação institucional">
+            <a href="#recursos">Recursos</a>
+            <a href="#seguranca">Segurança</a>
+            <a href="{% url 'accounts:register' %}">Criar conta</a>
+        </nav>
+        <div class="aurum-auth-pill-badge" id="seguranca">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>Seguro e Confiável</span>
+        </div>
+    </header>
 
-<div class="aurum-auth-shell">
-    <section class="aurum-auth-hero" aria-label="Terminal AURUM">
-        <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:2rem;">
-                <div class="aurum-brand__logo">
-                    <span class="aurum-brand__mark">AU</span>
-                    <span>AURUM</span>
+    <div class="aurum-auth-shell">
+        <section class="aurum-auth-hero" id="recursos" aria-label="Apresentação AURUM">
+            <div class="aurum-auth-pill-badge" style="width: fit-content;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+                <span>Controle total das suas finanças</span>
+            </div>
+
+            <div class="aurum-auth-hero__grid">
+                <div>
+                    <div style="font-size:0.85rem;letter-spacing:0.24em;text-transform:uppercase;color:var(--text-secondary);font-weight:600;margin-bottom:0.4rem;">AURUM</div>
+                    <h1 class="aurum-auth-title">
+                        Sua vida financeira
+                        <span>no próximo nível.</span>
+                    </h1>
+                    <p class="aurum-auth-lead" style="margin-top:0.85rem;">
+                        Planeje, organize e alcance seus objetivos com precisão contábil, projeção de caixa, investimentos e cartões em uma única plataforma.
+                    </p>
                 </div>
-                <span class="aurum-hud-tag"><span class="aurum-hud-dot"></span>Terminal Ativo</span>
+
+                <div class="aurum-auth-visual" aria-hidden="true">
+                    <div class="aurum-auth-chip aurum-auth-chip--tl">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                        <span>+ Patrimônio</span>
+                    </div>
+                    <img src="{% static 'img/aurum-logo.jfif' %}" alt="Emblema AURUM" class="aurum-auth-showcase-img" onerror="this.style.display='none';">
+                    <div class="aurum-auth-chip aurum-auth-chip--br">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+                        <span>Livro-Razão</span>
+                    </div>
+                </div>
             </div>
 
-            <h1 style="margin:0;font-size:1.75rem;line-height:1.2;letter-spacing:-0.025em;">Engenharia financeira de precisão para o seu patrimônio.</h1>
-            <p class="aurum-page-subtitle" style="margin-top:0.85rem;line-height:1.65;">Contas consolidadas, cartões, projeção de caixa, investimentos e conciliação contábil em tempo real.</p>
-        </div>
+            <div class="aurum-auth-features">
+                <div class="aurum-auth-feature-card">
+                    <span class="aurum-auth-feature-card__icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+                    </span>
+                    <div>
+                        <div style="font-size:0.84rem;font-weight:700;">Controle Inteligente</div>
+                        <div style="font-size:0.74rem;color:var(--text-secondary);">Contas, metas e orçamentos</div>
+                    </div>
+                </div>
+                <div class="aurum-auth-feature-card">
+                    <span class="aurum-auth-feature-card__icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </span>
+                    <div>
+                        <div style="font-size:0.84rem;font-weight:700;">Análises Avançadas</div>
+                        <div style="font-size:0.74rem;color:var(--text-secondary);">Fluxo de caixa e DRE</div>
+                    </div>
+                </div>
+                <div class="aurum-auth-feature-card">
+                    <span class="aurum-auth-feature-card__icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    <div>
+                        <div style="font-size:0.84rem;font-weight:700;">Dados Seguros</div>
+                        <div style="font-size:0.74rem;color:var(--text-secondary);">Isolamento e rastreabilidade</div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-        <div class="aurum-auth-metrics">
-            <div class="aurum-auth-stat">
-                <div class="aurum-auth-stat__k">Contabilidade</div>
-                <div class="aurum-auth-stat__v">Partidas Dobradas</div>
+        <section class="aurum-auth-panel" aria-label="Entrar no sistema">
+            <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:1.35rem;">
+                <img src="{% static 'img/aurum-logo.jfif' %}" alt="Logo AURUM" class="aurum-auth-card-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';">
+                <span class="aurum-brand__mark" style="display:none;width:42px;height:42px;font-size:1.1rem;border-radius:10px;">A</span>
+                <div>
+                    <h2 style="margin:0;font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;">Bem-vindo de volta!</h2>
+                    <p style="margin:0.15rem 0 0;font-size:0.82rem;color:var(--text-secondary);">Entre na sua conta para continuar.</p>
+                </div>
             </div>
-            <div class="aurum-auth-stat">
-                <div class="aurum-auth-stat__k">Visão Futura</div>
-                <div class="aurum-auth-stat__v">Projeção de Caixa</div>
-            </div>
-            <div class="aurum-auth-stat">
-                <div class="aurum-auth-stat__k">Privacidade</div>
-                <div class="aurum-auth-stat__v">Isolamento &amp; LGPD</div>
-            </div>
-            <div class="aurum-auth-stat">
-                <div class="aurum-auth-stat__k">Conciliação</div>
-                <div class="aurum-auth-stat__v">CSV &amp; OFX SHA-256</div>
-            </div>
-        </div>
-    </section>
 
-    <section class="aurum-auth-panel">
-        <div style="margin-bottom:1.55rem;">
-            <div class="aurum-page-subtitle" style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold-400);margin-bottom:0.35rem;">Autenticação Segura</div>
-            <h2 style="margin:0;font-size:1.4rem;font-weight:700;letter-spacing:-0.02em;">Entrar no sistema</h2>
-        </div>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="aurum-alert aurum-alert--error" style="margin-bottom:1rem;">{{ form.non_field_errors|striptags }}</div>
+                {% endif %}
 
-        <form method="post" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-            <div class="aurum-alert aurum-alert--error" style="margin-bottom:1rem;">{{ form.non_field_errors|striptags }}</div>
+                {% for field in form %}
+                <div class="aurum-form-group">
+                    <label class="aurum-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.field.widget.input_type == "password" %}
+                    <div class="aurum-input-wrap">
+                        {{ field }}
+                        <button type="button" class="aurum-eye-btn" data-toggle-password="{{ field.id_for_label }}" aria-label="Mostrar ou ocultar senha" title="Mostrar ou ocultar senha">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                    {% else %}
+                    {{ field }}
+                    {% endif %}
+                    {% for err in field.errors %}
+                    <span class="aurum-field-error">{{ err }}</span>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="aurum-btn aurum-btn--primary" style="width:100%;min-height:44px;margin-top:0.35rem;">
+                    <span>Entrar no Sistema</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+            </form>
+
+            <div class="aurum-auth-divider">ou</div>
+
+            {% url 'accounts:password_reset' as reset_url %}
+            {% if reset_url %}
+            <a href="{{ reset_url }}" class="aurum-btn aurum-btn--secondary" style="width:100%;min-height:40px;">
+                Recuperar Acesso
+            </a>
             {% endif %}
 
-            {% for field in form %}
-            <div class="aurum-form-group">
-                <label class="aurum-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {% if field.field.widget.input_type == "password" %}
-                <div class="aurum-input-wrap">
-                    {{ field }}
-                    <button type="button" class="aurum-eye-btn" data-toggle-password="{{ field.id_for_label }}" aria-label="Mostrar ou ocultar senha" title="Mostrar ou ocultar senha">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                    </button>
-                </div>
-                {% else %}
-                {{ field }}
-                {% endif %}
-                {% for err in field.errors %}
-                <span class="aurum-field-error">{{ err }}</span>
-                {% endfor %}
+            <div style="margin-top:1.25rem;text-align:center;font-size:0.83rem;color:var(--text-secondary);">
+                Novo por aqui?
+                <a href="{% url 'accounts:register' %}" style="color:var(--emerald-400);font-weight:700;margin-left:0.25rem;">Criar conta &rarr;</a>
             </div>
-            {% endfor %}
+        </section>
+    </div>
 
-            <div style="display:flex;justify-content:flex-end;margin-bottom:1.2rem;">
-                {% url 'accounts:password_reset' as reset_url %}
-                {% if reset_url %}
-                <a href="{{ reset_url }}" style="font-size:0.78rem;color:var(--gold-400);">Recuperar acesso</a>
-                {% endif %}
-            </div>
-
-            <button type="submit" class="aurum-btn aurum-btn--primary" style="width:100%;min-height:42px;">Iniciar Sessão &rarr;</button>
-        </form>
-
-        <div style="margin-top:1.5rem;padding-top:1.15rem;border-top:1px solid var(--border-subtle);text-align:center;font-size:0.83rem;color:var(--text-secondary);">
-            Novo por aqui?
-            <a href="{% url 'accounts:register' %}" style="color:var(--gold-400);font-weight:600;margin-left:0.25rem;">Criar conta</a>
+    <footer class="aurum-auth-footer">
+        <div style="display:flex;align-items:center;gap:0.55rem;">
+            <img src="{% static 'img/aurum-logo.jfif' %}" alt="AURUM" style="width:22px;height:22px;border-radius:5px;object-fit:cover;">
+            <span>AURUM v2.0.0</span>
         </div>
-    </section>
+        <div style="display:flex;align-items:center;gap:0.45rem;color:var(--emerald-300);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>Protegido por criptografia de ponta a ponta</span>
+        </div>
+    </footer>
 </div>
 {% endblock %}
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+  const eyeOpenSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeClosedSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a21.85 21.85 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
   document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const input = document.getElementById(btn.getAttribute("data-toggle-password"));
-      if (input) input.type = input.type === "password" ? "text" : "password";
+      const targetId = btn.getAttribute("data-toggle-password");
+      const input = document.getElementById(targetId) || btn.parentElement?.querySelector("input");
+      if (!input) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.setAttribute("aria-pressed", String(isHidden));
+      btn.innerHTML = isHidden ? eyeClosedSvg : eyeOpenSvg;
     });
   });
 });
