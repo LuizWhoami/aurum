@@ -6,36 +6,36 @@
 
 ## 1. Visão Geral e Problema Resolvido
 
-A maioria dos aplicativos de finanças pessoais trata receitas e despesas como listas isoladas, gerando inconsistências entre saldo em conta, faturas de cartão de crédito, reservas em metas, amortização de dívidas e patrimônio investido.
+Aplicativos convencionais de finanças pessoais costumam tratar receitas, despesas, cartões, metas, dívidas e investimentos como registros soltos — o que provoca divergências entre saldo em conta, faturas abertas, reservas e patrimônio real.
 
-O **AURUM** resolve esse problema aplicando a estrutura de um **Livro-Razão contábil** acessível ao usuário final:
-- **Toda movimentação financeira gera lançamentos balanceados** ($\sum \text{Débitos} = \sum \text{Créditos}$) com precisão decimal exata (`Decimal` com arredondamento financeiro `ROUND_HALF_UP`).
-- **Visão patrimonial consolidada em tempo real:** integra liquidez imediata (contas), patrimônio investido, reservas em metas e passivos (faturas abertas e saldo devedor de empréstimos).
-- **Previsibilidade e inteligência:** projeta o fluxo de caixa futuro combinando lançamentos pendentes e regras recorrentes idempotentes.
+O **AURUM** aborda esse problema estruturando a gestão financeira pessoal sobre um **Livro-Razão contábil** claro e confiável:
+- **Partidas dobradas em todas as operações:** cada movimentação gera lançamentos balanceados ($\sum \text{Débitos} = \sum \text{Créditos}$) com aritmética decimal exata (`Decimal` com `ROUND_HALF_UP`), eliminando erros de arredondamento de ponto flutuante.
+- **Visão patrimonial unificada em tempo real:** consolida liquidez em contas, carteira de investimentos, reservas em metas e passivos (faturas de cartão e saldo devedor de empréstimos).
+- **Previsibilidade e controle:** combina lançamentos pendentes e regras recorrentes idempotentes para projetar o fluxo de caixa futuro e sinalizar riscos de déficit.
 
 ---
 
 ## 2. Principais Funcionalidades
 
 ### Gestão Financeira e Contábil
-- **Contas e Carteiras (`apps/wallets`):** Suporte a contas correntes, poupança, dinheiro físico e reservas com saldo auditável e histórico de movimentações.
-- **Lançamentos e Livro-Razão (`apps/transactions`):** Receitas, despesas e transferências entre carteiras com competência, data de vencimento, liquidação e validação de integridade contábil.
-- **Cartões de Crédito e Faturas (`apps/credit_cards`):** Controle de limite total/disponível, melhor dia de compra, fechamento automático de faturas, compras parceladas e pagamento de fatura integrado ao saldo da carteira.
-- **Categorias Hierárquicas (`apps/categories`):** Estrutura de categorias pai e subcategorias personalizáveis por fluxo (Receita/Despesa) com cores identificadoras.
+- **Contas e Carteiras (`apps/wallets`):** Gerenciamento de contas correntes, poupança, dinheiro físico e reservas com saldo auditável e histórico de movimentações.
+- **Lançamentos e Livro-Razão (`apps/transactions`):** Registro de receitas, despesas e transferências entre carteiras com data de competência, vencimento, liquidação e validação contábil.
+- **Cartões de Crédito e Faturas (`apps/credit_cards`):** Controle de limite total e disponível, melhor dia de compra, fechamento de faturas, compras parceladas e pagamento de fatura integrado às carteiras.
+- **Categorias Hierárquicas (`apps/categories`):** Organização em categorias pai e subcategorias por fluxo (Receita e Despesa) com identificação visual.
 
 ### Planejamento, Passivos e Patrimônio
-- **Orçamentos Mensais (`apps/budgets`):** Definição de tetos por categoria com barras de consumo em tempo real e alertas preventivos configuráveis.
-- **Metas Financeiras (`apps/goals`):** Acompanhamento de objetivos (reserva de emergência, viagens, educação, bens) com aportes, resgates e vínculo opcional com carteiras.
-- **Dívidas e Empréstimos (`apps/debts`):** Controle de saldo devedor, taxa de juros mensal, parcelas pagas/restantes e registro separado de amortização de principal vs. juros.
-- **Carteira de Investimentos (`apps/investments`):** Consolidação por classe de ativo (Renda Fixa, Ações, FIIs, ETFs, Exterior, Cripto, Previdência), preço médio, marcação a mercado e registro de dividendos/JCP.
+- **Orçamentos Mensais (`apps/budgets`):** Definição de tetos mensais por categoria com acompanhamento de consumo e alertas preventivos.
+- **Metas Financeiras (`apps/goals`):** Acompanhamento de objetivos (reserva de emergência, viagens, educação, bens) com aportes, resgates e vínculo opcional com contas.
+- **Dívidas e Empréstimos (`apps/debts`):** Controle de saldo devedor, taxa de juros mensal, parcelas pagas/restantes e separação entre amortização do principal e juros.
+- **Carteira de Investimentos (`apps/investments`):** Consolidação por classe de ativo (Renda Fixa, Ações, FIIs, ETFs, Exterior, Cripto, Previdência), preço médio, atualização de posição e registro de proventos (dividendos/JCP).
 
 ### Inteligência, Conciliação e Privacidade
-- **Recorrências e Projeção de Caixa (`apps/recurrences`):** Regras automáticas (semanal, quinzenal, mensal, anual) com geração idempotente e simulador de fluxo de caixa para 3, 6 ou 12 meses com detecção de risco de déficit.
-- **Relatórios Analíticos e Importação CSV/OFX (`apps/reports`):** DRE por categoria, evolução semestral, balanço patrimonial, auditoria de partidas dobradas, exportação em CSV (UTF-8 com BOM para Excel) e importação de extratos bancários **CSV e OFX** com deduplicação criptográfica via hash **SHA-256**.
+- **Recorrências e Projeção de Caixa (`apps/recurrences`):** Regras recorrentes (semanal, quinzenal, mensal, anual) com geração idempotente e simulação de fluxo de caixa para 3, 6 ou 12 meses.
+- **Relatórios Analíticos e Importação CSV/OFX (`apps/reports`):** DRE por categoria, histórico comparativo, balanço patrimonial, auditoria contábil, exportação em CSV (UTF-8 com BOM para Excel) e importação de extratos **CSV e OFX** com deduplicação via hash **SHA-256**.
 - **Segurança e Conformidade LGPD (`apps/accounts`, `apps/core`):**
-  - Isolamento estrito multi-usuário em todas as camadas (`UserOwnedModel`).
-  - Modo Privacidade instantâneo (`Alt + H`) para ocultar valores sensíveis em ambientes públicos.
-  - Exportação integral dos dados pessoais e exclusão definitiva de conta em conformidade com a **LGPD**.
+  - Isolamento estrito de dados por usuário (`UserOwnedModel`).
+  - Modo Privacidade (`Alt + H`) para desfocar valores sensíveis na tela.
+  - Exportação de dados pessoais e exclusão definitiva de conta em conformidade com a **LGPD**.
 
 ---
 
@@ -43,99 +43,29 @@ O **AURUM** resolve esse problema aplicando a estrutura de um **Livro-Razão con
 
 | Camada | Tecnologia / Padrão |
 | :--- | :--- |
-| **Backend** | Python 3.12 · Django 5.2 (Arquitetura modular orientada a `services` e `selectors`) |
+| **Backend** | Python 3.12 · Django 5.2 (Arquitetura modular com separação entre `services`, `selectors`, `forms` e `views`) |
 | **Banco de Dados** | PostgreSQL 16 (Produção) · SQLite (Desenvolvimento e Testes) |
-| **Frontend & UI** | HTML5 Semântico · CSS Design System próprio (*Obsidian & Brushed Gold*) · JavaScript Vanilla (Zero dependências pesadas) |
-| **Integrações & Dados** | Parsers nativos OFX/CSV · Exportação CSV · Relatórios e Gráficos interativos responsivos |
+| **Frontend & UI** | HTML5 Semântico · Design System proprietário (Dark mode, superfícies em vidro fosco, acentos esmeralda e dourado, tipografia tabular) · JavaScript Vanilla |
+| **Integrações & Dados** | Parsers nativos OFX/CSV · Deduplicação SHA-256 · Exportação CSV · Gráficos interativos responsivos |
 | **Infraestrutura** | Gunicorn · Systemd · Nginx (Proxy Reverso) · Certbot / Let's Encrypt (HTTPS/TLS) |
 
 ### Estrutura Modular do Projeto
 
 ```text
 aurum/
-├── config/                  # Configurações (base, local, test, production) e roteamento raiz
+├── config/                  # Configurações de ambiente (base, local, test, production) e URLs
 ├── apps/
 │   ├── core/                # Modelos base (UserOwnedModel), aritmética monetária, middlewares e Dashboard
-│   ├── accounts/            # Autenticação, perfil, segurança e portabilidade/exclusão LGPD
-│   ├── wallets/             # Contas bancárias, carteiras e saldo consolidado
-│   ├── categories/          # Árvore de categorias de receitas e despesas
+│   ├── accounts/            # Autenticação, perfil, segurança e recursos LGPD
+│   ├── wallets/             # Contas, carteiras e saldo consolidado
+│   ├── categories/          # Categorias e subcategorias de receitas e despesas
 │   ├── transactions/        # Lançamentos financeiros e Livro-Razão (LedgerEntry / LedgerLine)
 │   ├── credit_cards/        # Cartões, limites, parcelamentos e ciclo de faturas
 │   ├── budgets/             # Planejamento orçamentário mensal e alertas
 │   ├── goals/               # Metas financeiras e movimentações de reserva
-│   ├── debts/               # Passivos, juros e amortização de dívidas
+│   ├── debts/               # Dívidas, juros, parcelas e amortizações
 │   ├── investments/         # Ativos financeiros, operações, proventos e alocação
-│   ├── recurrences/         # Motor de recorrências e projeção futura de caixa
-│   └── reports/             # DRE analítico, auditoria contábil e importação/exportação CSV/OFX
-├── static/                  # Design System (aurum.css) e microinterações (aurum.js)
-└── templates/               # Layout base, sidebar recolhível, topbar e páginas de erro
-```
-
----
-
-## 4. Como Executar Localmente (Avaliação Hack Brasil)
-
-### Pré-requisitos
-- Python 3.11+
-- `pip` e `venv`
-
-### Passo a Passo
-
-1. **Clone o repositório e acesse a pasta do projeto:**
-   ```bash
-   git clone <URL_DO_REPOSITORIO>
-   cd aurum
-   ```
-
-2. **Crie e ative o ambiente virtual:**
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate  # Linux/macOS/WSL
-   # No Windows PowerShell: .venv\Scripts\Activate.ps1
-   ```
-
-3. **Instale as dependências:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Aplique as migrações do banco de dados:**
-   ```bash
-   python manage.py migrate
-   ```
-
-5. **Popule o sistema com dados realistas de demonstração:**
-   ```bash
-   python manage.py seed_demo_data --reset
-   ```
-   > **Credenciais de Demonstração criadas automaticamente:**
-   > - **E-mail:** `demo@aurum.local`
-   > - **Senha:** `AurumDemo#2026`
-
-6. **Inicie o servidor de desenvolvimento:**
-   ```bash
-   DJANGO_DEBUG=True python manage.py runserver
-   ```
-   Acesse **`http://127.0.0.1:8000`** no navegador.
-
----
-
-## 5. Testes Automatizados e Auditoria
-
-O projeto conta com suíte de testes cobrindo integridade do Livro-Razão (balanço débito/crédito), ciclo de faturas de cartão, idempotência de recorrências, deduplicação SHA-256 na importação CSV/OFX e isolamento de acesso entre usuários:
-
-```bash
-python manage.py test --settings=config.settings.test
-```
-
----
-
-## 6. Diferenciais Técnicos para o Hack Brasil
-
-1. **Integridade Financeira Real:** Nenhum cálculo utiliza ponto flutuante (`float`). Todas as operações monetárias usam `Decimal` com validação de partidas dobradas no banco.
-2. **Importação Bancária Idempotente:** Permite importar extratos reais (`CSV` e `OFX`) repetidas vezes sem duplicar lançamentos, utilizando assinatura criptográfica `SHA-256` por transação e `FITID`.
-3. **UX de Fintech Moderna:** Interface responsiva com tema escuro de alto contraste (*Obsidian & Champagne Gold*), tipografia tabular (`tabular-nums`), barra lateral recolhível, navegação rápida por competência mensal e atalho de privacidade (`Alt + H`).
-4. **Pronto para Produção:** Configurado com cabeçalhos de segurança HTTP, proteção CSRF, cookies `Secure/HttpOnly`, healthcheck (`/healthz/`) e suporte a PostgreSQL.
-```
-
-O `README.md` está pronto no painel ao lado para você editar ou exportar diretamente para o repositório do **Hack Brasil**. Se quiser adicionar os nomes dos integrantes da equipe, links de vídeo pitch ou instruções específicas da banca avaliadora, é só avisar!
+│   ├── recurrences/         # Motor de recorrências e projeção de caixa
+│   └── reports/             # Relatórios analíticos, auditoria e importação/exportação CSV/OFX
+├── static/                  # Tokens, Design System CSS e scripts de interface (aurum.js)
+└── templates/               # Base layout, sidebar recolhível, topbar, autenticação e páginas de erro
