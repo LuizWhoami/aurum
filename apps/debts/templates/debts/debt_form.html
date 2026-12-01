@@ -8,29 +8,91 @@
 <section class="aurum-card" style="max-width: 680px;">
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">{{ form.non_field_errors|striptags }}</div>{% endif %}
+        {% if form.non_field_errors %}
+        <div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">{{ form.non_field_errors|striptags }}</div>
+        {% elif form.errors %}
+        <div class="aurum-alert aurum-alert--error" style="margin-bottom: 1rem;">Revise os campos destacados abaixo para salvar a dívida.</div>
+        {% endif %}
+
         <div class="aurum-grid aurum-grid--2">
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>{{ form.name }}{% for error in form.name.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}</div>
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.creditor.id_for_label }}">{{ form.creditor.label }}</label>{{ form.creditor }}</div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                {{ form.name }}
+                {% for error in form.name.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.creditor.id_for_label }}">{{ form.creditor.label }}</label>
+                {{ form.creditor }}
+                {% for error in form.creditor.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
         </div>
+
         <div class="aurum-grid aurum-grid--2">
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.debt_type.id_for_label }}">{{ form.debt_type.label }}</label>{{ form.debt_type }}</div>
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.interest_rate_monthly.id_for_label }}">{{ form.interest_rate_monthly.label }}</label>{{ form.interest_rate_monthly }}</div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.debt_type.id_for_label }}">{{ form.debt_type.label }}</label>
+                {{ form.debt_type }}
+                {% for error in form.debt_type.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.interest_rate_monthly.id_for_label }}">{{ form.interest_rate_monthly.label }}</label>
+                {{ form.interest_rate_monthly }}
+                {% for error in form.interest_rate_monthly.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
         </div>
+
         <div class="aurum-grid aurum-grid--2">
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.original_amount.id_for_label }}">{{ form.original_amount.label }}</label>{{ form.original_amount }}{% for error in form.original_amount.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}</div>
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.current_balance.id_for_label }}">{{ form.current_balance.label }}</label>{{ form.current_balance }}{% for error in form.current_balance.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}</div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.original_amount.id_for_label }}">{{ form.original_amount.label }}</label>
+                {{ form.original_amount }}
+                {% for error in form.original_amount.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.current_balance.id_for_label }}">{{ form.current_balance.label }}</label>
+                {{ form.current_balance }}
+                {% for error in form.current_balance.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
         </div>
+
         <div class="aurum-grid aurum-grid--2">
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.total_installments.id_for_label }}">{{ form.total_installments.label }}</label>{{ form.total_installments }}</div>
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.paid_installments.id_for_label }}">{{ form.paid_installments.label }}</label>{{ form.paid_installments }}</div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.total_installments.id_for_label }}">{{ form.total_installments.label }}</label>
+                {{ form.total_installments }}
+                {% for error in form.total_installments.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.paid_installments.id_for_label }}">{{ form.paid_installments.label }}</label>
+                {{ form.paid_installments }}
+                {% for error in form.paid_installments.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
         </div>
+
         <div class="aurum-grid aurum-grid--2">
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.due_day.id_for_label }}">{{ form.due_day.label }}</label>{{ form.due_day }}</div>
-            <div class="aurum-form-group"><label class="aurum-label" for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}</label>{{ form.start_date }}</div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.due_day.id_for_label }}">{{ form.due_day.label }}</label>
+                {{ form.due_day }}
+                {% for error in form.due_day.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="aurum-form-group">
+                <label class="aurum-label" for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}</label>
+                {{ form.start_date }}
+                {% for error in form.start_date.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+            </div>
         </div>
-        {% if is_edit %}<div class="aurum-form-group"><label class="aurum-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>{{ form.status }}</div>{% endif %}
-        <div class="aurum-form-group"><label class="aurum-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}</div>
+
+        {% if is_edit %}
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+            {{ form.status }}
+            {% for error in form.status.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="aurum-form-group">
+            <label class="aurum-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+            {% for error in form.notes.errors %}<span class="aurum-field-error">{{ error }}</span>{% endfor %}
+        </div>
+
         <button type="submit" class="aurum-btn aurum-btn--primary">Salvar Dívida</button>
     </form>
 </section>

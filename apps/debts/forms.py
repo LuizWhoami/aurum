@@ -21,7 +21,7 @@ class DebtForm(forms.ModelForm):
             "total_installments": forms.NumberInput(attrs={"class": "aurum-input tabular-nums", "min": "1"}),
             "paid_installments": forms.NumberInput(attrs={"class": "aurum-input tabular-nums", "min": "0"}),
             "due_day": forms.NumberInput(attrs={"class": "aurum-input tabular-nums", "min": "1", "max": "31"}),
-            "start_date": forms.DateInput(attrs={"class": "aurum-input", "type": "date"}),
+            "start_date": forms.DateInput(format="%Y-%m-%d", attrs={"class": "aurum-input", "type": "date"}),
             "status": forms.Select(attrs={"class": "aurum-input"}),
             "notes": forms.Textarea(attrs={"class": "aurum-input", "rows": 2}),
         }
